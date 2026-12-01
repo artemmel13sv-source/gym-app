@@ -950,7 +950,7 @@ function bcStoreMine(f){
 }
 function bcBlank(code){return {code:code,n:"",k:null,p:null,f:null,c:null,srv:0,pack:0,src:"manual"}}
 function bcShow(P,note,edit){
-  var b=sh.b;b.st="found";b.P=P;b.edit=!!edit||P.k===null||!P.n;
+  var b=sh.b;b.st="found";b.P=P;b.edit=!!edit||P.k===null||!P.n;b.basis="100";b.raw=null;b.p100=null;b.bw=0;b.gt=0;
   b.note=note||(P.src==="off"?bcWarn(P):"");b.g=P.srv||100;b.save=true;renderBc();
 }
 async function bcLookup(code){
@@ -962,7 +962,7 @@ async function bcLookup(code){
   catch(e){if(my!==BCR.req||!sh||sh.b!==b)return;b.st="err";b.msg=bcErr(e&&e.code);renderBc();return}
   if(my!==BCR.req||!sh||sh.mode!=="bc"||sh.b!==b||b.st!=="wait")return;
   if(P)bcShow(JSON.parse(JSON.stringify(P)),"");
-  else bcShow(bcBlank(code),"Цього штрих-коду немає в базі Open Food Facts. Введіть дані з етикетки (на 100 г): додаток запам’ятає продукт, і наступного разу він знайдеться одразу.",true);
+  else bcShow(bcBlank(code),"Цього штрих-коду немає в базі Open Food Facts. Введіть дані з етикетки (на 100 г, на порцію чи на упаковку: оберіть нижче). Додаток запам’ятає продукт, і наступного разу він знайдеться одразу.",true);
 }
 
 /* ---- екрани ---- */
@@ -972,10 +972,19 @@ function bcFoundHtml(){
   var b=sh.b,P=b.P,h=bcHead("Штрих-код");
   h+='<div><b>'+esc(P.n||"Без назви")+'</b><div class="muted small">'+esc(P.code)+' · додати до: '+esc(mealName())+'</div></div>';
   if(b.note)h+='<div class="banner"><span>'+esc(b.note)+'</span></div>';
-  if(b.edit)h+='<label>Назва<input id="b_n" type="text" maxlength="80" value="'+esc(P.n)+'"></label><div class="muted small">Значення на 100 г</div><div class="grid2">'+
-    bcFld("b_k","Ккал",P.k)+bcFld("b_p","Білки, г",P.p)+bcFld("b_f","Жири, г",P.f)+bcFld("b_c","Вуглеводи, г",P.c)+'</div>';
+  var bs=b.basis||"100",wl=(b.edit&&bs!=="100")?"Скільки ви з’їли, ":"Вага, ";
+  if(b.edit){
+    var bt=bs==="srv"?"на порцію":bs==="pack"?"на упаковку":"на 100 г",RW=b.raw||{},
+      vv=function(k){return bs==="100"?P[k]:(RW[k]===undefined?null:RW[k])};
+    h+='<label>Назва<input id="b_n" type="text" maxlength="80" value="'+esc(P.n)+'"></label>'+
+      '<div class="muted small">Цифри на етикетці вказано:</div><div class="row wrap">'+
+      [["100","На 100 г"],["srv","На порцію"],["pack","На упаковку"]].map(function(x){return '<button class="btn sm" data-act="bcbasis" data-v="'+x[0]+'" aria-pressed="'+(bs===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+    if(bs!=="100")h+='<label>Вага '+(bs==="srv"?"порції":"упаковки")+', '+gU()+'<input id="b_bw" type="number" inputmode="decimal" step="any" value="'+(b.bw>0?fmtG(b.bw):"")+'"></label>';
+    h+='<div class="muted small">Значення '+bt+'</div><div class="grid2">'+
+      bcFld("b_k","Ккал",vv("k"))+bcFld("b_p","Білки, г",vv("p"))+bcFld("b_f","Жири, г",vv("f"))+bcFld("b_c","Вуглеводи, г",vv("c"))+'</div>';
+  }
   else h+='<div class="card" style="background:var(--bg)"><div class="muted small">На 100 г</div><div class="row between"><span class="num" style="font-size:20px">'+r0(P.k)+' ккал</span><span class="muted small">Б '+r1(P.p||0)+' · Ж '+r1(P.f||0)+' · В '+r1(P.c||0)+'</span></div><button class="btn sm ghost" data-act="bcedit">Змінити дані</button></div>';
-  h+='<label>Вага, '+gU()+'<input id="b_g" type="number" inputmode="decimal" step="any" value="'+fmtG(b.g)+'"></label>';
+  h+='<label>'+wl+gU()+'<input id="b_g" type="number" inputmode="decimal" step="any" value="'+fmtG(b.g)+'"></label>';
   var ch=[];if(P.srv)ch.push([P.srv,"Порція "]);if(P.pack&&P.pack!==P.srv)ch.push([P.pack,"Упаковка "]);if(P.srv!==100&&P.pack!==100)ch.push([100,""]);
   h+='<div class="row wrap">'+ch.map(function(c){return '<button class="btn sm" data-act="bcw" data-v="'+c[0]+'">'+c[1]+fmtG(c[0])+' '+gU()+'</button>'}).join("")+'</div>';
   h+='<div id="b_pv" class="card" style="background:var(--bg)"></div>'+
@@ -1006,17 +1015,29 @@ function renderBc(){
   $("#layer").innerHTML='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true">'+h+'</div></div>';
   if(b.st==="found")bcPrev();
 }
+function bcR2(x){return Math.round(x*100)/100}
 function bcVals(){
-  var b=sh.b,P=b.P,e;
+  var b=sh.b,P=b.P,e,bs=b.basis||"100";
   if(b.edit){e=$("#b_n");if(e)P.n=e.value;
-    [["b_k","k"],["b_p","p"],["b_f","f"],["b_c","c"]].forEach(function(a){var i=$("#"+a[0]);if(i)P[a[1]]=i.value.trim()===""?null:Math.max(0,num(i.value))})}
+    if(bs!=="100"){e=$("#b_bw");if(e)b.bw=Math.max(0,gFrom(num(e.value)))}
+    [["b_k","k"],["b_p","p"],["b_f","f"],["b_c","c"]].forEach(function(a){
+      var i=$("#"+a[0]);if(!i)return;
+      var v=i.value.trim()===""?null:Math.max(0,num(i.value));
+      if(bs==="100")P[a[1]]=v;
+      else{b.raw=b.raw||{};b.raw[a[1]]=v;P[a[1]]=(v===null||!(b.bw>0))?null:bcR2(v*100/b.bw)}
+    });
+    if(bs!=="100"){
+      if(bs==="srv")P.srv=b.bw>0?b.bw:0;else P.pack=b.bw>0?b.bw:0;
+      if(!b.gt&&b.bw>0){b.g=b.bw;e=$("#b_g");if(e&&document.activeElement!==e)e.value=fmtG(b.g)}
+    }}
   e=$("#b_g");if(e&&e.dataset.t==="1")b.g=Math.max(0,gFrom(num(e.value)));
   e=$("#b_s");if(e)b.save=e.checked;
 }
 function bcPrev(){
   var b=sh&&sh.b,e=$("#b_pv");if(!b||!e)return;bcVals();
-  var P=b.P,q=b.g/100;
-  e.innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+r0((P.k||0)*q)+' ккал</span><span class="muted small">Б '+r1((P.p||0)*q)+' · Ж '+r1((P.f||0)*q)+' · В '+r1((P.c||0)*q)+'</span></div>';
+  var P=b.P,q=b.g/100,x="";
+  if(b.edit&&b.basis&&b.basis!=="100"&&P.k!==null)x='<div class="muted small">На 100 г: '+r0(P.k)+' ккал · Б '+r1(P.p||0)+' · Ж '+r1(P.f||0)+' · В '+r1(P.c||0)+'</div>';
+  e.innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+r0((P.k||0)*q)+' ккал</span><span class="muted small">Б '+r1((P.p||0)*q)+' · Ж '+r1((P.f||0)*q)+' · В '+r1((P.c||0)*q)+'</span></div>'+x;
 }
 function bcCard(){
   var n=(S.custom||[]).filter(function(f){return f[5]}).length;
@@ -1144,9 +1165,27 @@ SCAN.bcgo=function(){
   bcLookup(c);
 };
 SCAN.bclook=function(d){var c=(d&&d.v)||(sh.b&&sh.b.code)||"";if(c)bcLookup(c)};
-SCAN.bcown=function(){bcShow(bcBlank(sh.b.code),"Введіть дані з етикетки (на 100 г).",true)};
+SCAN.bcown=function(){bcShow(bcBlank(sh.b.code),"Введіть дані з етикетки: оберіть, на що вони вказані (на 100 г, на порцію чи на упаковку).",true)};
 SCAN.bcedit=function(){bcVals();sh.b.edit=true;renderBc()};
-SCAN.bcw=function(d){var e=$("#b_g");if(e){sh.b.g=+d.v;e.value=fmtG(sh.b.g);e.dataset.t="";bcPrev()}};
+SCAN.bcbasis=function(d){
+  var b=sh&&sh.b;if(!b||b.st!=="found"||!b.edit)return;bcVals();
+  var ob=b.basis||"100",nb=d&&d.v,P=b.P,K=["k","p","f","c"];
+  if(nb===ob||["100","srv","pack"].indexOf(nb)<0)return;
+  var typed=!!(b.raw&&K.some(function(x){return b.raw[x]!==null&&b.raw[x]!==undefined}));
+  if(ob==="100")b.p100={k:P.k,p:P.p,f:P.f,c:P.c};
+  b.basis=nb;b.raw=null;
+  if(nb==="100"){
+    if(!typed&&b.p100)K.forEach(function(x){P[x]=b.p100[x]});
+    b.bw=0;
+  }else{
+    b.bw=(nb==="srv"?P.srv:P.pack)||0;
+    K.forEach(function(x){P[x]=null});
+    if(!b.gt&&b.bw>0)b.g=b.bw;
+  }
+  renderBc();
+};
+
+SCAN.bcw=function(d){var e=$("#b_g");if(e){sh.b.g=+d.v;sh.b.gt=1;e.value=fmtG(sh.b.g);e.dataset.t="";bcPrev()}};
 SCAN.bcphoto=function(){
   BCR.req++;bcStop();sh.mode="bc";sh.b={st:"off",msg:"Зробіть фото штрих-коду так, щоб він займав майже весь кадр. Якщо фото не вибрано, натисніть кнопку ще раз."};
   renderBc();var i=$("#bph1");if(i)i.click();
@@ -1160,7 +1199,7 @@ SCAN.bcadd=function(d){
   var b=sh&&sh.b;if(!b||b.st!=="found")return;bcVals();
   var P=b.P,name=bcTitle(P);
   if(!name){toast("Вкажіть назву");return}
-  if(P.k===null){toast("Вкажіть калорії на 100 г (0, якщо їх немає)");return}
+  if(P.k===null){var nb=b.basis&&b.basis!=="100";toast(nb?(b.bw>0?"Вкажіть калорії з етикетки (0, якщо їх немає)":"Вкажіть вагу порції або упаковки"):"Вкажіть калорії на 100 г (0, якщо їх немає)");return}
   if(!(b.g>0)){toast("Вкажіть вагу");return}
   var f=[name,P.k,P.p||0,P.f||0,P.c||0,P.code],q=b.g/100;
   if(b.save)bcStoreMine(f);
@@ -1172,7 +1211,7 @@ SCAN.bcadd=function(d){
 /* ---- події ---- */
 document.addEventListener("input",function(e){
   var t=e.target;
-  if(sh&&sh.mode==="bc"&&sh.b&&sh.b.st==="found"&&t.id&&t.id.indexOf("b_")===0&&t.id!=="b_s"){if(t.id==="b_g")t.dataset.t="1";bcPrev()}
+  if(sh&&sh.mode==="bc"&&sh.b&&sh.b.st==="found"&&t.id&&t.id.indexOf("b_")===0&&t.id!=="b_s"){if(t.id==="b_g"){t.dataset.t="1";sh.b.gt=1}bcPrev()}
 });
 document.addEventListener("change",function(e){
   var t=e.target;
