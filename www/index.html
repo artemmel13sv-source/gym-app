@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Форма</title>
+<meta name="theme-color" content="#1E7A5A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: one-column phone app, bottom tab bar, big numerals in Unbounded over Onest text */
+:root{
+  color-scheme:light;
+  --bg:#EEF1EA; --surface:#FFFFFF; --line:#DCE1D6; --fg:#171B16; --muted:#667063;
+  --acc:#1E7A5A; --acc-fg:#FFFFFF; --cal:#E2692C; --pro:#3C6FD6; --fat:#D3A017; --carb:#8B5CC6;
+  --warn:#C23B2E; --soft:#E3EADF;
+  --f-body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-num:'Unbounded','Onest',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111512; --surface:#1A201C; --line:#2B332D; --fg:#ECEFE7; --muted:#98A294;
+  --acc:#4DBF97; --acc-fg:#0C1A14; --cal:#F08A52; --pro:#7A9FF0; --fat:#E8BC3F; --carb:#B38AE6;
+  --warn:#EF7468; --soft:#232B25; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111512; --surface:#1A201C; --line:#2B332D; --fg:#ECEFE7; --muted:#98A294;
+  --acc:#4DBF97; --acc-fg:#0C1A14; --cal:#F08A52; --pro:#7A9FF0; --fat:#E8BC3F; --carb:#B38AE6;
+  --warn:#EF7468; --soft:#232B25; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.4;
+  padding-block:8px 92px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+h1{font-family:var(--f-num);font-size:20px;font-weight:700}
+h2{font-size:16px}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.row>.grow{flex:1;min-width:0}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:500;min-height:44px}
+.btn.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--warn)}
+.ico{border:0;background:transparent;width:40px;height:40px;border-radius:10px;font-size:18px;line-height:1;color:var(--muted)}
+.ico:active,.btn:active{opacity:.7}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;min-width:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid4 input{padding-left:8px;padding-right:8px}
+.banner{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.tabs nav{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:480px;gap:2px}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:10px;font-size:11.5px;color:var(--muted);min-height:48px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=page]{color:var(--acc);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px}
+.macro{display:flex;flex-direction:column;gap:5px}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .t{flex:1;min-width:0}
+.item .t b{font-weight:500;display:block;overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;background:var(--soft);color:var(--muted)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:480px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.setrow{display:grid;grid-template-columns:26px 1fr 1fr 40px;gap:8px;align-items:center}
+.setrow input{text-align:center;padding:8px 6px}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:10px;font-family:var(--f-body)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:8px 4px;font-size:13.5px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--surface);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:13px;z-index:30}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}.sheet.still{animation:none}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+<style>
+label.btn{flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:14.5px;color:var(--fg);cursor:pointer}
+.snap{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shot{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}
+.err{color:var(--warn);font-size:13.5px}
+.gin{width:84px;flex:none;text-align:center;padding:8px 6px}
+.bigb{display:flex;align-items:center;justify-content:center;gap:8px}
+.snap.mini{width:13px;height:13px;vertical-align:-2px}
+.frow{padding:0}
+.pickb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;text-align:left;padding:8px 0;min-height:48px}
+.pickb .t{flex:1;min-width:0}
+.pickb .t b{font-weight:500;display:block;overflow-wrap:anywhere}
+.chk{flex-direction:row;align-items:center;gap:10px;font-size:13.5px;color:var(--fg)}
+.chk input{width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
+.btn[aria-pressed=true]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+.vbox{position:relative;width:100%;aspect-ratio:4/3;max-height:46vh;border-radius:14px;overflow:hidden;background:#000}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.aim{position:absolute;left:7%;right:7%;top:20%;bottom:20%;border-radius:10px;box-shadow:0 0 0 100vmax rgba(0,0,0,.32);pointer-events:none}
+.aim i{position:absolute;width:20px;height:20px;border:0 solid #fff}
+.aim i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-top-left-radius:8px}
+.aim i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-top-right-radius:8px}
+.aim i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-bottom-left-radius:8px}
+.aim i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-bottom-right-radius:8px}
+.aim .ln{position:absolute;left:3%;right:3%;top:50%;height:2px;border-radius:2px;background:#ff4d3d;box-shadow:0 0 8px #ff4d3d}
+@media (prefers-reduced-motion:no-preference){.aim .ln{animation:bcl 1.8s ease-in-out infinite alternate}@keyframes bcl{from{top:12%}to{top:88%}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tabs"><nav id="nav" aria-label="Розділи"></nav></div>
+<div id="layer"></div>
+<script>
+/* ---------- Дані: їжа на 100 г [назва, ккал, білки, жири, вуглеводи] ---------- */
+var FOODS=[
+["Куряче філе",110,23,1.2,0],["Яйце куряче",143,12.6,9.5,0.7],["Гречка варена",110,4.2,1.1,21],["Рис варений",130,2.7,0.3,28],
+["Вівсяні пластівці (сухі)",366,12,6.5,60],["Картопля варена",82,2,0.4,17],["Макарони варені",158,5.8,0.9,31],["Хліб житній",210,6.6,1.2,41],
+["Хліб пшеничний",265,8,3.2,50],["Сир кисломолочний 5%",121,17,5,1.8],["Сир кисломолочний 0%",71,16,0.2,1.3],["Йогурт грецький 2%",73,9,2,4],
+["Молоко 2,5%",52,2.8,2.5,4.7],["Кефір 2,5%",53,2.9,2.5,4],["Сир твердий",350,25,27,0],["Сир фета",264,14,21,4],
+["Яблуко",52,0.3,0.2,14],["Банан",96,1.5,0.2,21],["Апельсин",47,0.9,0.1,12],["Огірок",15,0.8,0.1,2.8],["Помідор",20,0.9,0.2,4.2],
+["Капуста білокачанна",28,1.8,0.1,4.7],["Морква",35,1.3,0.1,6.9],["Броколі",34,2.8,0.4,6.6],["Авокадо",160,2,15,9],
+["Яловичина пісна (варена)",220,27,12,0],["Свинина пісна (запечена)",242,27,14,0],["Лосось",208,20,13,0],["Тунець у власному соку",116,26,1,0],
+["Індичка філе",114,24,1.5,0],["Оливкова олія",884,0,100,0],["Вершкове масло",748,0.5,82,0.8],["Мигдаль",579,21,50,22],["Арахіс",567,26,49,16],
+["Арахісова паста",588,25,50,20],["Чорний шоколад",540,6,35,50],["Мед",304,0.3,0,82],["Борщ",49,1.7,2.4,5.1],["Вареники з картоплею",190,5,3.5,36],
+["Протеїн сироватковий (порошок)",380,78,6,8]];
+var EXS=["Жим лежачи","Жим гантелей лежачи","Жим на похилій лавці","Віджимання","Присідання зі штангою","Жим ногами","Випади з гантелями",
+"Румунська тяга","Станова тяга","Підтягування","Тяга штанги в нахилі","Тяга верхнього блоку","Жим стоячи","Підйом гантелей убік",
+"Згинання на біцепс","Французький жим","Розгинання на трицепс (блок)","Скручування","Підйом на носки","Гіперекстензія"];
+var MEALS=[["b","Сніданок"],["l","Обід"],["d","Вечеря"],["s","Перекуси"]];
+var ACT=[[1.2,"Майже без руху"],[1.375,"1–3 тренування на тиждень"],[1.55,"3–5 тренувань на тиждень"],[1.725,"6–7 тренувань на тиждень"]];
+var GOALS={lose:["Схуднути",-400],keep:["Тримати вагу",0],gain:["Набрати масу",300]};
+
+/* ---------- Допоміжне ---------- */
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+var TODAY=iso(new Date());
+var MON=["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"],DOW=["неділя","понеділок","вівторок","середа","четвер","пʼятниця","субота"];
+function dlabel(s){if(s===TODAY)return "Сьогодні";if(s===addDays(TODAY,-1))return "Вчора";var d=parse(s);return DOW[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]}
+function dshort(s){var d=parse(s);return d.getDate()+" "+MON[d.getMonth()]}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function r0(x){return Math.round(x||0)} function r1(x){return Math.round((x||0)*10)/10}
+function num(v,d){var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:(d||0)}
+/* Одиниці: усе зберігається в кг, см, г; перераховується лише на екрані */
+var LB=2.2046226,OZ=28.349523,IN_CM=2.54;
+function imp(){return S.p&&S.p.units==="imperial"}
+function dispW(kg){return imp()?kg*LB:kg} function kgFrom(v){return imp()?v/LB:v} function wU(){return imp()?"lb":"кг"}
+function dispG(g){return imp()?g/OZ:g} function gFrom(v){return imp()?v*OZ:v} function gU(){return imp()?"oz":"г"}
+function fmtG(g){return imp()?r1(dispG(g)):r0(g)}
+function freshKeep(){var u=S.p&&S.p.units,n=fresh();if(u)n.p.units=u;return n}
+
+/* ---------- Стан ---------- */
+var LS="forma:v1";
+function fresh(){return {p:{units:"metric",sex:"m",age:30,h:175,w:75,act:1.55,goal:"keep",kcal:2300,pro:135,fat:68,carb:290},meals:{},wk:[],wt:{},demo:false,t:0}}
+var S=fresh();
+try{var raw=localStorage.getItem(LS);if(raw){S=Object.assign(fresh(),JSON.parse(raw))}}catch(e){}
+var firstRun=!S.t&&!Object.keys(S.meals).length&&!S.wk.length;
+var cur=TODAY,tab="today",editing=null;
+
+function save(){
+  S.t=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+}
+
+/* ---------- Розрахунки ---------- */
+function dayMeals(d){return S.meals[d]||[]}
+function totals(d){var t={kcal:0,p:0,f:0,c:0};dayMeals(d).forEach(function(m){t.kcal+=m.kcal;t.p+=m.p;t.f+=m.f;t.c+=m.c});return t}
+function vol(w){var v=0;w.ex.forEach(function(e){e.sets.forEach(function(s){v+=num(s.r)*num(s.w)})});return v}
+function setsCount(w){var n=0;w.ex.forEach(function(e){n+=e.sets.length});return n}
+function calcGoal(p){
+  var bmr=10*p.w+6.25*p.h-5*p.age+(p.sex==="m"?5:-161);
+  var kcal=Math.round((bmr*p.act+GOALS[p.goal][1])/10)*10;
+  var pro=Math.round(p.w*1.8),fat=Math.round(p.w*0.9);
+  var carb=Math.max(0,Math.round((kcal-pro*4-fat*9)/4));
+  return {kcal:kcal,pro:pro,fat:fat,carb:carb,bmr:Math.round(bmr)};
+}
+function lastWeight(){var k=Object.keys(S.wt).sort();return k.length?S.wt[k[k.length-1]]:null}
+</script>
+<script>
+/* ---------- Відображення ---------- */
+var ICON={today:"M3 11l9-8 9 8M5 9.5V20h14V9.5",food:"M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2 2-3 5-3 8h3v10",
+work:"M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12",prog:"M4 19V5M4 19h16M8 15l3-4 3 2 5-7",me:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"};
+var TABS=[["today","Сьогодні"],["food","Їжа"],["work","Тренування"],["prog","Прогрес"],["me","Цілі"]];
+function render(){
+  $("#nav").innerHTML=TABS.map(function(t){
+    return '<button class="tab" data-act="tab" data-v="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24"><path d="'+ICON[t[0]]+'"/></svg>'+t[1]+'</button>'}).join("");
+  var v={today:vToday,food:vFood,work:vWork,prog:vProg,me:vMe}[tab]();
+  $("#app").innerHTML=v;
+}
+function bar(label,val,goal,color){
+  var pc=goal>0?Math.min(100,val/goal*100):0;
+  return '<div class="macro"><div class="row between small"><span>'+label+'</span><span class="num">'+r0(val)+' / '+r0(goal)+' г</span></div><div class="bar"><i style="width:'+pc+'%;background:'+color+'"></i></div></div>'}
+function ring(val,goal){
+  var R=54,C=2*Math.PI*R,f=goal>0?Math.min(1,val/goal):0,left=r0(goal-val);
+  return '<svg viewBox="0 0 140 140" width="132" height="132" role="img" aria-label="Калорії">'+
+  '<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="var(--soft)" stroke-width="12"/>'+
+  '<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+(left<0?'var(--warn)':'var(--cal)')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*f)+' '+C+'" transform="rotate(-90 70 70)"/>'+
+  '<text x="70" y="68" text-anchor="middle" style="font:700 24px Unbounded,sans-serif;fill:var(--fg)">'+Math.abs(left)+'</text>'+
+  '<text x="70" y="88" text-anchor="middle" style="font:12px Onest,sans-serif;fill:var(--muted)">'+(left<0?'понад ціль':'ккал лишилось')+'</text></svg>'}
+
+function vToday(){
+  var t=totals(TODAY),p=S.p,w=S.wk.filter(function(x){return x.d===TODAY})[0],lw=lastWeight();
+  var h='<div class="top"><div><h1>Форма</h1><div class="muted small">'+dlabel(TODAY)+', '+dshort(TODAY)+'</div></div></div>';
+  if(S.demo)h+='<div class="banner"><span>Це приклад даних, щоб показати, як усе виглядає.</span><button class="btn sm" data-act="clear">Очистити</button></div>';
+  else if(firstRun&&!S.t)h+='<div class="banner"><span>Налаштуйте цілі у вкладці «Цілі» або подивіться приклад.</span><button class="btn sm" data-act="demo">Приклад</button></div>';
+  h+='<div class="card"><div class="row between"><div>'+ring(t.kcal,p.kcal)+'</div><div class="grow" style="display:flex;flex-direction:column;gap:3px;padding-left:6px">'+
+    '<span class="muted small">З’їдено</span><span class="num" style="font-size:22px">'+r0(t.kcal)+'</span>'+
+    '<span class="muted small">Ціль</span><span class="num" style="font-size:16px">'+p.kcal+' ккал</span></div></div>'+
+    bar("Білки",t.p,p.pro,"var(--pro)")+bar("Жири",t.f,p.fat,"var(--fat)")+bar("Вуглеводи",t.c,p.carb,"var(--carb)")+
+    '<button class="btn pri" data-act="goadd">Додати їжу</button></div>';
+  h+='<div class="card"><h2>Тренування</h2>';
+  if(w)h+='<div class="row between"><div><b>'+esc(w.n)+'</b><div class="muted small">'+w.ex.length+' вправ, '+setsCount(w)+' підходів, '+r0(dispW(vol(w)))+' '+wU()+' об’єм</div></div><button class="btn sm" data-act="openwk" data-id="'+w.id+'">Відкрити</button></div>';
+  else h+='<div class="muted small">Сьогодні ще немає запису.</div><button class="btn pri" data-act="newwk">Почати тренування</button>';
+  h+='</div><div class="card"><h2>Вага</h2><div class="row"><div class="grow"><input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="'+wU()+'" value="'+(S.wt[TODAY]?r1(dispW(S.wt[TODAY])):"")+'" aria-label="Вага сьогодні, '+wU()+'"></div><button class="btn" data-act="savew">Записати</button></div>'+
+    '<div class="muted small">'+(lw?'Останній запис: '+r1(dispW(lw))+' '+wU():'Записів ще немає')+'</div></div>';
+  return h;
+}
+
+function vFood(){
+  var t=totals(cur),p=S.p;
+  var h='<div class="top"><h1>Їжа</h1></div><div class="card"><div class="row between"><button class="ico" data-act="day" data-v="-1" aria-label="Попередній день">←</button>'+
+    '<div style="text-align:center"><b>'+dlabel(cur)+'</b><div class="muted small">'+dshort(cur)+'</div></div>'+
+    '<button class="ico" data-act="day" data-v="1" aria-label="Наступний день"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>→</button></div>'+
+    '<div class="grid3 small"><div><span class="muted">Ккал</span><div class="num">'+r0(t.kcal)+'<span class="muted"> / '+p.kcal+'</span></div></div>'+
+    '<div><span class="muted">Б / Ж / В</span><div class="num">'+r0(t.p)+' / '+r0(t.f)+' / '+r0(t.c)+'</div></div><div><span class="muted">Лишилось</span><div class="num">'+r0(p.kcal-t.kcal)+'</div></div></div></div>';
+  MEALS.forEach(function(m){
+    var it=dayMeals(cur).filter(function(x){return x.m===m[0]}),sum=it.reduce(function(a,x){return a+x.kcal},0);
+    h+='<div class="card"><div class="row between"><h2>'+m[1]+'</h2><span class="muted small num">'+r0(sum)+' ккал</span></div>';
+    it.forEach(function(x){h+='<div class="item"><div class="t"><b>'+esc(x.n)+'</b><span class="muted small">'+fmtG(x.g)+' '+gU()+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">×</button></div>'});
+    if(!it.length)h+='<div class="muted small">Порожньо</div>';
+    h+='<button class="btn sm ghost" data-act="add" data-v="'+m[0]+'">+ Додати</button></div>';
+  });
+  return h;
+}
+
+/* ---------- Додавання їжі ---------- */
+var sh=null;
+function allFoods(){return FOODS.concat(S.custom||[])}
+function openSheet(){
+  var h='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true">';
+  if(sh.mode==="search")h+='<div class="row between"><h2>Додати до: '+MEALS.filter(function(m){return m[0]===sh.meal})[0][1]+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    scanBtn()+'<input id="fs" type="search" placeholder="Пошук продукту" autocomplete="off" aria-label="Пошук продукту"><div id="fl">'+foodList("")+'</div><button class="btn sm" data-act="custom">+ Свій продукт</button>';
+  else if(sh.mode==="custom")h+='<div class="row between"><h2>Свій продукт</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    '<label>Назва<input id="cn" type="text"></label><div class="muted small">Значення на 100 г</div><div class="grid2"><label>Ккал<input id="ck" type="number" inputmode="decimal"></label><label>Білки, г<input id="cp" type="number" inputmode="decimal"></label><label>Жири, г<input id="cf" type="number" inputmode="decimal"></label><label>Вуглеводи, г<input id="cc" type="number" inputmode="decimal"></label></div><button class="btn pri" data-act="savecustom">Зберегти і вибрати</button>';
+  else{var f=sh.food;h+='<div class="row between"><h2>'+esc(f[0])+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    '<label>Вага порції, '+gU()+'<input id="gr" type="number" inputmode="decimal" value="'+fmtG(100)+'"></label><div id="gp" class="card" style="background:var(--bg)"></div><button class="btn pri" data-act="addfood">Додати</button>'}
+  h+='</div></div>';$("#layer").innerHTML=h;
+  if(sh.mode==="grams")gramsPreview();
+}
+function gramsPreview(){var g=gFrom(num($("#gr").value)),f=sh.food,k=g/100;
+  $("#gp").innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+r0(f[1]*k)+' ккал</span><span class="muted small">Б '+r1(f[2]*k)+' · Ж '+r1(f[3]*k)+' · В '+r1(f[4]*k)+'</span></div>'}
+function closeSheet(){sh=null;$("#layer").innerHTML=""}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+</script>
+<script>
+/* ---------- Тренування ---------- */
+function wkById(id){return S.wk.filter(function(x){return x.id===id})[0]}
+function vWork(){
+  if(editing){var w=wkById(editing);if(w)return vEdit(w);editing=null}
+  var h='<div class="top"><h1>Тренування</h1><button class="btn pri sm" data-act="newwk">+ Нове</button></div>';
+  var list=S.wk.slice().sort(function(a,b){return a.d<b.d?1:-1});
+  if(!list.length)h+='<div class="card"><b>Журнал порожній</b><div class="muted small">Запишіть вправи, підходи, повтори й вагу. Тут з’явиться історія та об’єм.</div></div>';
+  list.forEach(function(w){
+    h+='<button class="card" style="text-align:left;width:100%" data-act="openwk" data-id="'+w.id+'"><div class="row between"><b>'+esc(w.n)+'</b><span class="muted small">'+dshort(w.d)+'</span></div>'+
+      '<div class="muted small">'+w.ex.map(function(e){return esc(e.n)}).join(", ")+'</div><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></button>'});
+  return h;
+}
+function vEdit(w){
+  var h='<div class="top"><button class="btn sm ghost" data-act="back">← Назад</button><span class="muted small">'+dlabel(w.d)+'</span></div>'+
+    '<div class="card"><label>Назва<input id="wn" type="text" value="'+esc(w.n)+'"></label><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></div>';
+  w.ex.forEach(function(e,ei){
+    h+='<div class="card"><div class="row between"><h2>'+esc(e.n)+'</h2><button class="ico" data-act="delex" data-e="'+ei+'" aria-label="Видалити вправу">×</button></div>'+
+      '<div class="setrow small muted"><span>#</span><span style="text-align:center">Повтори</span><span style="text-align:center">Вага, '+wU()+'</span><span></span></div>';
+    e.sets.forEach(function(s,si){
+      h+='<div class="setrow"><span class="muted num small">'+(si+1)+'</span>'+
+        '<input type="number" inputmode="numeric" data-f="r" data-e="'+ei+'" data-s="'+si+'" value="'+s.r+'" aria-label="Повторів, підхід '+(si+1)+'">'+
+        '<input type="number" inputmode="decimal" step="0.5" data-f="w" data-e="'+ei+'" data-s="'+si+'" value="'+r1(dispW(s.w))+'" aria-label="Вага, підхід '+(si+1)+'">'+
+        '<button class="ico" data-act="delset" data-e="'+ei+'" data-s="'+si+'" aria-label="Видалити підхід">−</button></div>'});
+    h+='<button class="btn sm" data-act="addset" data-e="'+ei+'">+ Підхід</button></div>'});
+  h+='<div class="card"><h2>Додати вправу</h2><div class="row wrap">'+EXS.map(function(n,i){return '<button class="btn sm" data-act="pickex" data-v="'+i+'">'+esc(n)+'</button>'}).join("")+'</div>'+
+    '<div class="row"><div class="grow"><input id="xn" type="text" placeholder="Своя вправа" aria-label="Своя вправа"></div><button class="btn" data-act="ownex">Додати</button></div></div>'+
+    '<button class="btn danger" data-act="delwk">Видалити тренування</button>';
+  return h;
+}
+
+/* ---------- Графіки ---------- */
+function lineChart(pts,unit){
+  if(pts.length<2)return '<div class="muted small">Потрібно хоча б два записи, щоб побудувати графік.</div>';
+  var W=320,H=150,L=34,R=8,T=10,B=22,ys=pts.map(function(p){return p.y}),mn=Math.min.apply(0,ys),mx=Math.max.apply(0,ys);
+  var pad=Math.max(0.5,(mx-mn)*0.2);mn=Math.floor((mn-pad)*2)/2;mx=Math.ceil((mx+pad)*2)/2;
+  var X=function(i){return L+(W-L-R)*i/(pts.length-1)},Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))};
+  var d=pts.map(function(p,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(p.y).toFixed(1)}).join(" ");
+  var g="";for(var k=0;k<3;k++){var v=mn+(mx-mn)*k/2;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-4)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+r1(v)+'</text>'}
+  var last=pts.length-1;
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Графік">'+g+'<path d="'+d+'" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(last)+'" cy="'+Y(pts[last].y)+'" r="4" fill="var(--acc)"/>'+
+    '<text x="'+L+'" y="'+(H-6)+'">'+dshort(pts[0].x)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+dshort(pts[last].x)+'</text></svg>';
+}
+function barChart(vals,labels,goal,color){
+  var W=320,H=150,L=8,R=8,T=14,B=22,mx=Math.max.apply(0,vals.concat([goal||0,1]))*1.12,n=vals.length,bw=(W-L-R)/n,s="";
+  vals.forEach(function(v,i){var h=(H-T-B)*v/mx,x=L+i*bw+bw*0.18;
+    s+='<rect x="'+x+'" y="'+(H-B-h)+'" width="'+bw*0.64+'" height="'+h+'" rx="4" fill="'+color+'"/><text x="'+(x+bw*0.32)+'" y="'+(H-8)+'" text-anchor="middle">'+labels[i]+'</text>'+
+      (v?'<text x="'+(x+bw*0.32)+'" y="'+(H-B-h-3)+'" text-anchor="middle">'+r0(v)+'</text>':'')});
+  if(goal){var y=H-B-(H-T-B)*goal/mx;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--muted)" stroke-dasharray="4 4"/>'}
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Стовпчики">'+s+'</svg>';
+}
+function vProg(){
+  var wk=Object.keys(S.wt).sort().slice(-30).map(function(k){return {x:k,y:dispW(S.wt[k])}});
+  var days=[],i;for(i=6;i>=0;i--)days.push(addDays(TODAY,-i));
+  var kc=days.map(function(d){return totals(d).kcal}),lb=days.map(function(d){return parse(d).getDate()});
+  var wks=[],wl=[];for(i=3;i>=0;i--){var a=addDays(TODAY,-i*7-6),b=addDays(TODAY,-i*7);
+    wks.push(dispW(S.wk.filter(function(w){return w.d>=a&&w.d<=b}).reduce(function(s,w){return s+vol(w)},0)));wl.push(dshort(a))}
+  var eaten=kc.filter(function(v){return v>0}),avg=eaten.length?eaten.reduce(function(a,b){return a+b},0)/eaten.length:0;
+  var diff=wk.length>1?wk[wk.length-1].y-wk[0].y:0;
+  var h='<div class="top"><h1>Прогрес</h1></div><div class="card"><div class="row between"><h2>Вага, '+wU()+'</h2><span class="num small">'+(wk.length>1?(diff>0?"+":"")+r1(diff)+' '+wU():'')+'</span></div>'+lineChart(wk)+'</div>';
+  h+='<div class="card"><div class="row between"><h2>Калорії за 7 днів</h2><span class="muted small">пунктир — ціль</span></div>'+barChart(kc,lb,S.p.kcal,"var(--cal)")+
+    '<div class="muted small">Середнє в дні із записами: <span class="num">'+r0(avg)+'</span> ккал</div></div>';
+  h+='<div class="card"><div class="row between"><h2>Об’єм тренувань, '+wU()+'</h2><span class="muted small">по тижнях</span></div>'+barChart(wks,wl,0,"var(--pro)")+'</div>';
+  return h;
+}
+
+/* ---------- Цілі й профіль ---------- */
+function unitsCard(){var m=!imp();
+  return '<div class="card"><h2>Одиниці виміру</h2><div class="seg" role="group" aria-label="Одиниці виміру"><button data-act="units" data-v="metric" aria-pressed="'+m+'">Метричні</button><button data-act="units" data-v="imperial" aria-pressed="'+!m+'">Імперські</button></div>'+
+    '<div class="muted small">'+(m?'Вага в кг, зріст у см, порції в грамах.':'Вага в lb, зріст у ft і in, порції в oz.')+' Калорії завжди в ккал, а харчова цінність продуктів дається на 100 г.</div></div>';
+}
+function bodyFields(p){
+  var age='<label>Вік<input id="pa" type="number" inputmode="numeric" value="'+p.age+'"></label>';
+  if(!imp())return '<div class="grid3">'+age+'<label>Зріст, см<input id="ph" type="number" inputmode="numeric" value="'+r0(p.h)+'"></label><label>Вага, кг<input id="pw" type="number" inputmode="decimal" value="'+r1(p.w)+'"></label></div>';
+  var ti=Math.round(p.h/IN_CM),ft=Math.floor(ti/12),inch=ti%12;
+  return '<div class="grid4">'+age+'<label>Зріст, ft<input id="phf" type="number" inputmode="numeric" value="'+ft+'"></label><label>in<input id="phi" type="number" inputmode="numeric" value="'+inch+'"></label><label>Вага, lb<input id="pw" type="number" inputmode="decimal" value="'+r1(dispW(p.w))+'"></label></div>';
+}
+function vMe(){
+  var p=S.p,c=calcGoal(p);
+  var h='<div class="top"><h1>Цілі</h1></div>'+unitsCard()+'<div class="card"><h2>Про вас</h2><div class="seg" role="group" aria-label="Стать"><button data-act="sex" data-v="m" aria-pressed="'+(p.sex==="m")+'">Чоловік</button><button data-act="sex" data-v="f" aria-pressed="'+(p.sex==="f")+'">Жінка</button></div>'+
+    bodyFields(p)+
+    '<label>Активність<select id="pact">'+ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===p.act?' selected':'')+'>'+a[1]+'</option>'}).join("")+'</select></label>'+
+    '<label>Мета<select id="pg">'+Object.keys(GOALS).map(function(k){return '<option value="'+k+'"'+(k===p.goal?' selected':'')+'>'+GOALS[k][0]+'</option>'}).join("")+'</select></label>'+
+    '<div class="card" style="background:var(--bg)"><div class="muted small">Рекомендація (формула Міффліна — Сан-Жеора)</div><div class="num" style="font-size:20px">'+c.kcal+' ккал</div><div class="muted small">Б '+c.pro+' · Ж '+c.fat+' · В '+c.carb+' г · базовий обмін '+c.bmr+'</div></div>'+
+    '<button class="btn pri" data-act="calc">Застосувати рекомендацію</button></div>';
+  h+='<div class="card"><h2>Мої цілі на день</h2><div class="grid2"><label>Ккал<input id="gk" type="number" inputmode="numeric" value="'+p.kcal+'"></label><label>Білки, г<input id="gp2" type="number" inputmode="numeric" value="'+p.pro+'"></label><label>Жири, г<input id="gf" type="number" inputmode="numeric" value="'+p.fat+'"></label><label>Вуглеводи, г<input id="gc" type="number" inputmode="numeric" value="'+p.carb+'"></label></div><button class="btn" data-act="savegoal">Зберегти цілі</button></div>';
+  h+=scanCard()+bcCard();
+  h+='<div class="card"><h2>Дані</h2><div class="muted small">Записи зберігаються лише в цьому застосунку на телефоні. Якщо видалити застосунок, вони зникнуть, тому час від часу зберігайте копію.</div><div class="row wrap"><button class="btn sm" data-act="exportdata">Зберегти копію</button><label class="btn sm" for="imp">Відновити з копії</label></div><div class="row wrap"><button class="btn sm" data-act="demo">Показати приклад</button><button class="btn sm danger" data-act="clear">Видалити все</button></div></div>';
+  return h;
+}
+</script>
+<script>
+/* ---------- Дії ---------- */
+var armed=false;
+function hasData(){return Object.keys(S.meals).length||S.wk.length||Object.keys(S.wt).length}
+function readProfile(){
+  var p=S.p,g=function(i){var e=$("#"+i);return e?e.value:null};
+  if(g("pa"))p.age=num(g("pa"),p.age);
+  if(g("phf")!==null&&g("phi")!==null){var cm=(num(g("phf"))*12+num(g("phi")))*IN_CM;if(cm>0)p.h=cm}
+  else if(g("ph"))p.h=num(g("ph"),p.h);
+  if(g("pw"))p.w=imp()?kgFrom(num(g("pw"),dispW(p.w))):num(g("pw"),p.w);
+  if(g("pact"))p.act=num(g("pact"),p.act);if(g("pg"))p.goal=g("pg");
+}
+function lastSets(name){
+  var l=S.wk.slice().sort(function(a,b){return a.d<b.d?1:-1});
+  for(var i=0;i<l.length;i++)for(var j=0;j<l[i].ex.length;j++)if(l[i].ex[j].n===name&&l[i].ex[j].sets.length){var s=l[i].ex[j].sets;return {r:s[s.length-1].r,w:s[s.length-1].w}}
+  return {r:10,w:0};
+}
+function addEx(n){var w=wkById(editing);if(!w||!n)return;var s=lastSets(n);w.ex.push({n:n,sets:[{r:s.r,w:s.w}]});save();render()}
+function act(a,d,b,e){
+  var w;
+  switch(a){
+  case "tab":tab=d.v;editing=null;render();window.scrollTo(0,0);break;
+  case "goadd":tab="food";cur=TODAY;render();window.scrollTo(0,0);break;
+  case "day":var n=addDays(cur,+d.v);if(n<=TODAY){cur=n;render()}break;
+  case "add":sh={meal:d.v,mode:"search"};openSheet();var f=$("#fs");if(f)f.focus();break;
+  case "custom":sh.mode="custom";openSheet();break;
+  case "savecustom":
+    var nm=$("#cn").value.trim(),k=num($("#ck").value);if(!nm||k<=0){toast("Вкажіть назву і калорії");break}
+    S.custom=(S.custom||[]).concat([[nm,k,num($("#cp").value),num($("#cf").value),num($("#cc").value)]]);save();
+    sh.food=S.custom[S.custom.length-1];sh.mode="grams";openSheet();break;
+  case "pick":sh.food=allFoods()[+d.v];sh.mode="grams";openSheet();var gi=$("#gr");if(gi){gi.focus();gi.select()}break;
+  case "addfood":
+    var g=gFrom(num($("#gr").value));if(g<=0){toast("Вкажіть вагу");break}
+    var fd=sh.food,q=g/100;(S.meals[cur]=S.meals[cur]||[]).push({id:uid(),m:sh.meal,n:fd[0],g:g,kcal:fd[1]*q,p:fd[2]*q,f:fd[3]*q,c:fd[4]*q});
+    save();closeSheet();render();toast("Додано");break;
+  case "delfood":S.meals[cur]=dayMeals(cur).filter(function(x){return x.id!==d.id});save();render();break;
+  case "closesheet":if(b.classList.contains("sheet-bg")&&e.target!==b)break;closeSheet();break;
+  case "newwk":w={id:uid(),d:TODAY,n:"Тренування "+dshort(TODAY),ex:[]};S.wk.push(w);editing=w.id;tab="work";save();render();window.scrollTo(0,0);break;
+  case "openwk":editing=d.id;tab="work";render();window.scrollTo(0,0);break;
+  case "back":editing=null;render();break;
+  case "delwk":S.wk=S.wk.filter(function(x){return x.id!==editing});editing=null;save();render();break;
+  case "pickex":addEx(EXS[+d.v]);break;
+  case "ownex":var xi=$("#xn");addEx(xi.value.trim());break;
+  case "addset":w=wkById(editing);var ss=w.ex[+d.e].sets,ls=ss[ss.length-1]||{r:10,w:0};ss.push({r:ls.r,w:ls.w});save();render();break;
+  case "delset":w=wkById(editing);w.ex[+d.e].sets.splice(+d.s,1);save();render();break;
+  case "delex":w=wkById(editing);w.ex.splice(+d.e,1);save();render();break;
+  case "savew":var v=num($("#wIn").value);if(v<=0){toast("Вкажіть вагу");break}S.wt[TODAY]=kgFrom(v);save();render();toast("Записано");break;
+  case "units":readProfile();S.p.units=d.v==="imperial"?"imperial":"metric";save();render();break;
+  case "sex":readProfile();S.p.sex=d.v;save();render();break;
+  case "calc":readProfile();var c=calcGoal(S.p);S.p.kcal=c.kcal;S.p.pro=c.pro;S.p.fat=c.fat;S.p.carb=c.carb;save();render();toast("Цілі оновлено");break;
+  case "savegoal":var p=S.p,gv=function(i,o){return num($("#"+i).value,o)};p.kcal=gv("gk",p.kcal);p.pro=gv("gp2",p.pro);p.fat=gv("gf",p.fat);p.carb=gv("gc",p.carb);save();toast("Збережено");break;
+  case "demo":if(hasData()&&!S.demo){toast("Спершу видаліть свої записи");break}seedDemo();tab="today";render();window.scrollTo(0,0);break;
+  case "clear":
+    if(S.demo||armed){S=freshKeep();armed=false;save();render();toast("Очищено")}
+    else{armed=true;toast("Натисніть ще раз, щоб видалити все");setTimeout(function(){armed=false},4000)}break;
+  }
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b||b.disabled)return;act(b.dataset.act,b.dataset,b,e)});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="fs"){$("#fl").innerHTML=foodList(t.value)}
+  else if(t.id==="gr"){gramsPreview()}
+  else if(t.id==="wn"){var w=wkById(editing);if(w){w.n=t.value;save()}}
+  else if(t.dataset&&t.dataset.f){var w2=wkById(editing);if(w2){w2.ex[+t.dataset.e].sets[+t.dataset.s][t.dataset.f]=t.dataset.f==="w"?kgFrom(num(t.value)):num(t.value);save()}}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.f)render();
+  else if(["pa","ph","phf","phi","pw","pact","pg"].indexOf(t.id)>=0){readProfile();save();render()}
+});
+
+/* ---------- Приклад даних ---------- */
+function seedDemo(){
+  S=freshKeep();S.demo=true;
+  var F=function(n){return allFoods().filter(function(f){return f[0]===n})[0]};
+  var put=function(d,m,n,g){var f=F(n),q=g/100;(S.meals[d]=S.meals[d]||[]).push({id:uid(),m:m,n:n,g:g,kcal:f[1]*q,p:f[2]*q,f:f[3]*q,c:f[4]*q})};
+  var wt=[78.4,78.1,78.3,77.9,77.8,78.0,77.6,77.5,77.7,77.3,77.2,77.4,77.0,76.9];
+  wt.forEach(function(v,i){S.wt[addDays(TODAY,i-13)]=v});S.p.w=76.9;S.p.goal="lose";S.p.kcal=2100;S.p.pro=140;S.p.fat=70;S.p.carb=220;
+  for(var i=6;i>=1;i--){var d=addDays(TODAY,-i),k=i%3;
+    put(d,"b","Вівсяні пластівці (сухі)",70);put(d,"b","Банан",120);put(d,"b","Молоко 2,5%",200);
+    put(d,"l","Куряче філе",180+k*20);put(d,"l","Гречка варена",220);put(d,"l","Огірок",120);
+    put(d,"s","Йогурт грецький 2%",170);put(d,"s","Мигдаль",25+k*5);
+    put(d,"d",k===1?"Лосось":"Яйце куряче",k===1?150:150);put(d,"d","Рис варений",160);put(d,"d","Броколі",150);}
+  put(TODAY,"b","Яйце куряче",150);put(TODAY,"b","Хліб житній",60);put(TODAY,"b","Авокадо",50);
+  var W=function(off,n,ex){S.wk.push({id:uid(),d:addDays(TODAY,off),n:n,ex:ex.map(function(e){return {n:e[0],sets:e[1].map(function(s){return {r:s[0],w:s[1]}})}})})};
+  W(-1,"Груди і трицепс",[["Жим лежачи",[[10,60],[8,70],[6,75],[6,75]]],["Жим на похилій лавці",[[10,24],[10,24],[8,26]]],["Французький жим",[[12,30],[10,30],[10,30]]]]);
+  W(-3,"Спина і біцепс",[["Підтягування",[[8,0],[7,0],[6,0]]],["Тяга штанги в нахилі",[[10,60],[10,60],[8,65]]],["Згинання на біцепс",[[12,25],[10,25],[10,25]]]]);
+  W(-5,"Ноги",[["Присідання зі штангою",[[10,80],[8,90],[8,90],[6,100]]],["Румунська тяга",[[10,70],[10,70],[10,70]]],["Підйом на носки",[[15,60],[15,60],[15,60]]]]);
+  W(-8,"Груди і трицепс",[["Жим лежачи",[[10,57.5],[8,67.5],[6,72.5]]],["Віджимання",[[15,0],[12,0],[12,0]]]]);
+  save();
+}
+
+/* ---------- Старт ---------- */
+render();
+</script>
+<script>
+/* ---------- Скан їжі: фото йде прямо в Google Gemini за вашим ключем ---------- */
+var SCAN={},ctl=null;
+try{localStorage.removeItem("forma:key");localStorage.removeItem("forma:model")}catch(e){}
+var CAM='<svg class="snap" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>';
+function initInputs(){
+  [["ph1","image/*",1],["ph2","image/*",0],["imp","application/json,.json",0]].forEach(function(a){
+    var i=document.createElement("input");i.type="file";i.id=a[0];i.hidden=true;i.accept=a[1];
+    if(a[2])i.setAttribute("capture","environment");document.body.appendChild(i)});
+}
+function getKey(){try{return localStorage.getItem("forma:gkey")||""}catch(e){return ""}}
+function setKey(v){try{if(v)localStorage.setItem("forma:gkey",v);else localStorage.removeItem("forma:gkey")}catch(e){}}
+var MODELS=["gemini-3.1-flash-lite","gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"];
+function getModel(){try{return localStorage.getItem("forma:gmodel")||MODELS[0]}catch(e){return MODELS[0]}}
+function setModel(m){try{localStorage.setItem("forma:gmodel",m)}catch(e){}}
+function validKey(k){return k.length>=20&&!/\s/.test(k)}
+function validModel(m){return /^[A-Za-z0-9._-]{3,60}$/.test(m)}
+function scanPrompt(hint){
+  return "На фото їжа. Визнач кожну окрему страву або продукт, оціни вагу порції в грамах і поживність на 100 г. "+
+  "Враховуй олію, соуси та спосіб приготування, якщо їх видно. Розмір тарілки, виделки чи упаковки — орієнтир масштабу.\n"+
+  "Опис від користувача (може бути порожнім): "+(hint||"немає")+"\n\n"+
+  'Відповідай лише JSON такого вигляду: {"items":[{"name":"Гречка варена","grams":200,"kcal100":110,"p100":4.2,"fat100":1.1,"c100":21}],"note":"одне коротке речення про припущення або невпевненість"}. '+
+  'Назви українською, не більше 8 позицій. Якщо на фото немає їжі, поверни {"items":[],"note":"пояснення"}.';
+}
+function pickJson(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
+function scanCard(){
+  var k=getKey();
+  return '<div class="card"><h2>Розпізнавання їжі (Gemini)</h2><div class="muted small">Фото надсилається в Google Gemini за вашим особистим ключем із Google AI Studio. Ключ зберігається лише на цьому телефоні. На безкоштовному рівні Google може використовувати надіслані дані, зокрема фото, для покращення своїх продуктів.</div>'+
+    '<label>Ключ Gemini API<input id="keyin" type="password" autocomplete="off" placeholder="'+(k?'Збережено, закінчується на '+esc(k.slice(-4)):'Вставте ключ')+'"></label>'+
+    '<label>Модель<input id="modelin" type="text" list="modellist" autocomplete="off" autocapitalize="none" value="'+esc(getModel())+'"></label><datalist id="modellist">'+MODELS.map(function(x){return '<option value="'+x+'">'}).join("")+'</datalist>'+
+    '<div class="muted small">Якщо скан каже, що моделі не знайдено, оберіть іншу зі списку або вставте назву з Google AI Studio.</div>'+
+    '<div class="row wrap"><button class="btn sm" data-act="savekey">Зберегти</button>'+(k?'<button class="btn sm danger" data-act="delkey">Видалити ключ</button>':'')+'</div></div>';
+}
+function shrink(f,max,q,cb){
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",q))};
+  im.onerror=function(){URL.revokeObjectURL(url);cb("")};
+  im.src=url;
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function cleanItems(r){
+  var a=(r&&Array.isArray(r.items))?r.items:[];
+  return a.slice(0,8).map(function(x){return {n:String((x&&x.name)||"Страва").slice(0,60),g:clamp(num(x&&x.grams),1,2000)||100,
+    k:clamp(num(x&&x.kcal100),0,900),p:clamp(num(x&&x.p100),0,100),f:clamp(num(x&&(x.fat100!==undefined?x.fat100:x.f100)),0,100),c:clamp(num(x&&x.c100),0,100)}});
+}
+function errCopy(c){
+  return {unauthorized:"Ключ Gemini не підійшов або немає доступу. Введіть його ще раз.",rate_limited:"Вичерпано безкоштовний ліміт Gemini. Спробуйте пізніше.",
+    no_model:"Gemini не знайшов цієї моделі. Змініть її у «Цілі» → «Розпізнавання їжі».",blocked:"Gemini не став обробляти це фото. Спробуйте інше.",
+    too_large:"Фото завелике. Оберіть інше.",bad_image:"Не вдалося прочитати фото. Оберіть інше.",network:"Немає зʼєднання з інтернетом.",
+    parse:"Не вдалося розібрати відповідь. Спробуйте ще раз."}[c]||"Не вийшло розпізнати. Спробуйте ще раз.";
+}
+function scanTotals(){var t={k:0,p:0,f:0,c:0};(sh.items||[]).forEach(function(x){var q=x.g/100;t.k+=x.k*q;t.p+=x.p*q;t.f+=x.f*q;t.c+=x.c*q});return t}
+function scanSum(){var t=scanTotals(),e=$("#stot");if(e)e.innerHTML='<span class="num" style="font-size:20px">'+r0(t.k)+' ккал</span><span class="muted small">Б '+r0(t.p)+' · Ж '+r0(t.f)+' · В '+r0(t.c)+'</span>'}
+function renderScan(){
+  var h='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true"><div class="row between"><h2>Скан їжі</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>';
+  if(!sh.thumb&&!sh.file){
+    h+='<div class="muted small">Сфотографуйте страву зверху при хорошому світлі. Якщо знаєте склад або вагу, напишіть це перед розпізнаванням: оцінка буде точнішою.</div>'+
+      '<div class="grid2"><label class="btn" for="ph1">'+CAM+'Камера</label><label class="btn" for="ph2">Галерея</label></div><button class="btn sm ghost" data-act="scanback">← До пошуку</button>';
+  }else{
+    h+=(sh.thumb?'<img class="shot" alt="Фото страви" src="'+sh.thumb+'">':'')+
+      '<label>Опис, за бажанням<input id="sht" type="text" maxlength="200" placeholder="'+(imp()?"Наприклад: гречка з куркою, близько 10 oz":"Наприклад: гречка з куркою, близько 300 г")+'" value="'+esc(sh.hint||"")+'"'+(sh.busy?' disabled':'')+'></label>'+
+      ((!getKey()||sh.needPass)&&!sh.busy?'<label>Ключ Gemini API<input id="skey" type="password" autocomplete="off" placeholder="Вставте ключ"></label><div class="muted small">Ключ береться в Google AI Studio (Get API key) і зберігається лише на цьому телефоні.</div>':'');
+    if(sh.busy)h+='<div class="row between"><span class="muted">Аналізую фото…</span><button class="btn sm" data-act="stopscan">Зупинити</button></div>';
+    else h+='<div class="grid2"><button class="btn pri" data-act="runscan">'+(sh.items?'Розпізнати ще раз':'Розпізнати')+'</button><label class="btn" for="ph2">Інше фото</label></div>';
+    if(sh.err)h+='<div class="err">'+esc(sh.err)+'</div>';
+    if(sh.items&&!sh.items.length)h+='<div class="muted">Їжі на фото не знайдено.'+(sh.note?' '+esc(sh.note):'')+'</div>';
+    if(sh.items&&sh.items.length){
+      h+='<div>';sh.items.forEach(function(x,i){
+        h+='<div class="item"><div class="t"><b>'+esc(x.n)+'</b><span class="muted small"><span id="si'+i+'">'+r0(x.k*x.g/100)+'</span> ккал</span></div>'+
+          '<input class="gin" type="number" inputmode="decimal" data-sg="'+i+'" value="'+fmtG(x.g)+'" aria-label="Вага, '+gU()+': '+esc(x.n)+'"><span class="muted small">'+gU()+'</span>'+
+          '<button class="ico" data-act="scandel" data-v="'+i+'" aria-label="Прибрати">×</button></div>'});
+      h+='</div><div class="card" style="background:var(--bg)"><div class="row between" id="stot"></div></div>'+
+        (sh.note?'<div class="muted small">'+esc(sh.note)+'</div>':'')+
+        '<div class="muted small">Це оцінка за фото. Перевірте вагу порцій, вона найбільше впливає на результат.</div>'+
+        '<label>Додати до<select id="scm">'+MEALS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===sh.meal?' selected':'')+'>'+m[1]+'</option>'}).join("")+'</select></label>'+
+        '<button class="btn pri" data-act="scanadd">Додати в щоденник</button>';
+    }
+  }
+  h+='</div></div>';$("#layer").innerHTML=h;scanSum();
+}
+function stopCtl(){if(ctl){ctl.abort();ctl=null}}
+SCAN.scan=function(){sh.mode="scan";sh.file=null;sh.thumb="";sh.items=null;sh.err="";sh.hint="";sh.busy=false;sh.needPass=false;renderScan()};
+SCAN.scanback=function(){stopCtl();sh.mode="search";openSheet()};
+SCAN.stopscan=function(){stopCtl();if(sh){sh.busy=false;renderScan()}};
+SCAN.scandel=function(d){sh.items.splice(+d.v,1);renderScan()};
+SCAN.scanadd=function(){
+  var items=(sh.items||[]).filter(function(x){return x.g>0});if(!items.length){toast("Немає що додавати");return}
+  var m=($("#scm")||{}).value||sh.meal;
+  items.forEach(function(x){var q=x.g/100;(S.meals[cur]=S.meals[cur]||[]).push({id:uid(),m:m,n:x.n,g:x.g,kcal:x.k*q,p:x.p*q,f:x.f*q,c:x.c*q})});
+  save();closeSheet();render();toast("Додано: "+items.length);
+};
+SCAN.runscan=async function(){
+  if(!sh||!sh.file||sh.busy)return;
+  var kv=($("#skey")||{}).value;
+  if(kv){kv=kv.trim();if(!validKey(kv)){sh.needPass=true;sh.err="Це не схоже на ключ Gemini API.";renderScan();return}setKey(kv)}
+  if(!getKey()){sh.needPass=true;sh.err="Введіть ключ Gemini API.";renderScan();return}
+  sh.busy=true;sh.err="";sh.items=null;sh.needPass=false;renderScan();
+  var my=new AbortController();ctl=my;
+  try{
+    var data=await new Promise(function(res){shrink(sh.file,1280,.82,res)});
+    if(!data)throw {code:"bad_image"};
+    var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(getModel())+":generateContent",{method:"POST",signal:my.signal,
+      headers:{"content-type":"application/json","x-goog-api-key":getKey()},
+      body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:"image/jpeg",data:data.split(",")[1]}},{text:scanPrompt(sh.hint||"")}]}],
+        generationConfig:{responseMimeType:"application/json"}})});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){var em=String(j&&j.error&&j.error.message||""),st=String(j&&j.error&&j.error.status||"");
+      throw {code:((r.status===400&&/api key/i.test(em))||r.status===401||r.status===403)?"unauthorized":r.status===404?"no_model":(r.status===429||st==="RESOURCE_EXHAUSTED")?"rate_limited":r.status===413?"too_large":"server"}}
+    if(my.signal.aborted||!sh)return;
+    var cand=j&&j.candidates&&j.candidates[0];
+    if(!cand)throw {code:(j&&j.promptFeedback&&j.promptFeedback.blockReason)?"blocked":"parse"};
+    var txt=((cand.content&&cand.content.parts)||[]).map(function(c){return c.text||""}).join("");
+    var parsed=pickJson(txt);if(!parsed||!Array.isArray(parsed.items))throw {code:"parse"};
+    sh.items=cleanItems(parsed);sh.note=String(parsed.note||"").slice(0,200);
+  }catch(e){
+    if(my.signal.aborted||(e&&e.name==="AbortError"))return;
+    var code=(e&&e.code)||"network";
+    if(code==="unauthorized"){setKey("");if(sh)sh.needPass=true}
+    if(sh)sh.err=errCopy(code);
+  }finally{
+    if(ctl===my)ctl=null;
+    if(sh&&sh.mode==="scan"&&!my.signal.aborted){sh.busy=false;renderScan()}
+  }
+};
+SCAN.savekey=function(){
+  var kv=($("#keyin")||{}).value,mv=(($("#modelin")||{}).value||"").trim();
+  if(mv){if(!validModel(mv)){toast("Назва моделі некоректна");return}setModel(mv)}
+  if(kv){kv=kv.trim();if(!validKey(kv)){toast("Це не схоже на ключ Gemini API");return}setKey(kv)}
+  toast("Збережено");render();
+};
+SCAN.delkey=function(){setKey("");toast("Ключ видалено");render()};
+/* ---------- Резервна копія ---------- */
+SCAN.exportdata=async function(){
+  var json=JSON.stringify(S,null,1),name="forma-"+TODAY+".json",C=window.Capacitor,P=C&&C.Plugins;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
+    try{
+      var w=await P.Filesystem.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
+      await P.Share.share({title:"Копія Форми",url:w.uri,dialogTitle:"Зберегти копію"});
+    }catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast("Не вдалося зберегти копію")}
+    return;
+  }
+  var blob=new Blob([json],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast("Копію збережено");
+};
+var _act=act;act=function(a,d,b,e){if(SCAN[a]){SCAN[a](d,b,e);return}_act(a,d,b,e)};
+var _close=closeSheet;closeSheet=function(){stopCtl();_close()};
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="sht"&&sh){sh.hint=t.value}
+  else if(t.dataset&&t.dataset.sg!==undefined&&sh&&sh.items){var i=+t.dataset.sg,x=sh.items[i];if(x){x.g=clamp(gFrom(num(t.value)),0,2000);var s=$("#si"+i);if(s)s.textContent=r0(x.k*x.g/100);scanSum()}}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.id==="scm"&&sh){sh.meal=t.value}
+  else if((t.id==="ph1"||t.id==="ph2")&&sh){
+    var f=t.files&&t.files[0];t.value="";if(!f)return;
+    if(f.type.indexOf("image/")!==0){toast("Це не фото");return}
+    stopCtl();sh.mode="scan";sh.file=f;sh.items=null;sh.err="";sh.busy=false;sh.thumb="";
+    shrink(f,640,.8,function(u){if(sh&&sh.file===f){sh.thumb=u;renderScan()}});
+    renderScan();
+  }
+  else if(t.id==="imp"){
+    var g=t.files&&t.files[0];t.value="";if(!g)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var j=JSON.parse(rd.result);if(!j||typeof j!=="object"||!j.p||!j.meals||!Array.isArray(j.wk))throw 0;
+        try{localStorage.setItem("forma:prev",JSON.stringify(S))}catch(x){}
+        S=Object.assign(fresh(),j);save();render();toast("Дані відновлено");
+      }catch(x){toast("Це не файл копії «Форми»")}
+    };
+    rd.readAsText(g);
+  }
+});
+initInputs();
+</script>
+<script>
+/* ---------- Штрих-коди: власний декодер EAN-13, EAN-8, UPC-A ---------- */
+var BC=(function(){
+  var L=[[3,2,1,1],[2,2,2,1],[2,1,2,2],[1,4,1,1],[1,1,3,2],[1,2,3,1],[1,1,1,4],[1,3,1,2],[1,2,1,3],[3,1,1,2]];
+  var G=L.map(function(p){return [p[3],p[2],p[1],p[0]]});
+  var PAR=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+  var AVG=0.48,IND=0.7,MAXN=8192,BLK=16,CFG={sm:1,rel:.25,minabs:9,two:1};
+  var gl=new Float32Array(MAXN),sm=new Float32Array(MAXN),dv=new Float32Array(MAXN),mg=new Float32Array(MAXN),bm=new Float32Array(MAXN/BLK+4);
+  var P=new Float32Array(MAXN),S=new Int8Array(MAXN),P2=new Float32Array(MAXN),S2=new Int8Array(MAXN),R=new Float32Array(MAXN);
+  var DO={d:0,s:"",v:0};
+
+  function checkOk(s){var n=s.length,sum=0,i;for(i=0;i<n-1;i++)sum+=(s.charCodeAt(n-2-i)-48)*(i%2===0?3:1);return (10-sum%10)%10===s.charCodeAt(n-1)-48}
+  function norm(t){
+    var s=String(t||"").replace(/\D/g,"");
+    if(s.length===14&&s.charAt(0)==="0")s=s.slice(1);
+    if(s.length===12)s="0"+s;
+    return ((s.length===13||s.length===8)&&checkOk(s))?s:"";
+  }
+
+  /* похибка збігу чотирьох відрізків з еталонним малюнком (метод ZXing) */
+  function pv(c0,c1,c2,c3,p){
+    var t=c0+c1+c2+c3;if(t<=0)return Infinity;
+    var u=t/7,mx=IND*u,tv=0,v;
+    v=c0-p[0]*u;if(v<0)v=-v;if(v>mx)return Infinity;tv+=v;
+    v=c1-p[1]*u;if(v<0)v=-v;if(v>mx)return Infinity;tv+=v;
+    v=c2-p[2]*u;if(v<0)v=-v;if(v>mx)return Infinity;tv+=v;
+    v=c3-p[3]*u;if(v<0)v=-v;if(v>mx)return Infinity;tv+=v;
+    return tv/t;
+  }
+  function guard(i,n){
+    var t=0,k,u,mx,tv=0,v;
+    for(k=0;k<n;k++)t+=R[i+k];
+    if(t<=0)return Infinity;
+    u=t/n;mx=IND*u;
+    for(k=0;k<n;k++){v=R[i+k]-u;if(v<0)v=-v;if(v>mx)return Infinity;tv+=v}
+    var r=tv/t;return r<AVG?r:Infinity;
+  }
+  function digit(i,left){
+    var c0=R[i],c1=R[i+1],c2=R[i+2],c3=R[i+3],best=Infinity,bd=-1,bs="",v,d;
+    for(d=0;d<10;d++){
+      v=pv(c0,c1,c2,c3,L[d]);if(v<best){best=v;bd=d;bs="L"}
+      if(left){v=pv(c0,c1,c2,c3,G[d]);if(v<best){best=v;bd=d;bs="G"}}
+    }
+    if(best>=AVG)return false;
+    DO.d=bd;DO.s=bs;DO.v=best;return true;
+  }
+  function ean13(s,m){
+    var tm=7*m,i=s+3,k,dg="",par="",sc=0,t;
+    for(k=0;k<6;k++,i+=4){
+      t=R[i]+R[i+1]+R[i+2]+R[i+3];if(t<.5*tm||t>1.9*tm)return null;
+      if(!digit(i,true))return null;dg+=DO.d;par+=DO.s;sc+=DO.v;
+    }
+    t=guard(i,5);if(t===Infinity)return null;i+=5;sc+=t;
+    for(k=0;k<6;k++,i+=4){
+      t=R[i]+R[i+1]+R[i+2]+R[i+3];if(t<.5*tm||t>1.9*tm)return null;
+      if(!digit(i,false))return null;dg+=DO.d;sc+=DO.v;
+    }
+    t=guard(i,3);if(t===Infinity)return null;sc+=t;
+    var f=PAR.indexOf(par);if(f<0)return null;
+    var code=String(f)+dg;if(!checkOk(code))return null;
+    return {code:code,fmt:"EAN-13",score:sc/14};
+  }
+  function ean8(s,m){
+    var tm=7*m,i=s+3,k,dg="",sc=0,t;
+    for(k=0;k<4;k++,i+=4){
+      t=R[i]+R[i+1]+R[i+2]+R[i+3];if(t<.5*tm||t>1.9*tm)return null;
+      if(!digit(i,false))return null;dg+=DO.d;sc+=DO.v;
+    }
+    t=guard(i,5);if(t===Infinity)return null;i+=5;sc+=t;
+    for(k=0;k<4;k++,i+=4){
+      t=R[i]+R[i+1]+R[i+2]+R[i+3];if(t<.5*tm||t>1.9*tm)return null;
+      if(!digit(i,false))return null;dg+=DO.d;sc+=DO.v;
+    }
+    t=guard(i,3);if(t===Infinity)return null;sc+=t;
+    if(!checkOk(dg))return null;
+    return {code:dg,fmt:"EAN-8",score:sc/10};
+  }
+
+  /* краї: згладжування, похідна, локальні піки з підпіксельною точністю, чергування полярності */
+  function extract(n,mode){
+    var i,k,a,b,c,d,e,x,ax,pa,pc,lm,off,den,sg,pos,cnt=0,nb;
+    if(mode===5)for(i=0;i<n;i++){
+      a=gl[i>1?i-2:0];b=gl[i>0?i-1:0];c=gl[i];d=gl[i<n-1?i+1:n-1];e=gl[i<n-2?i+2:n-1];
+      sm[i]=(a+4*b+6*c+4*d+e)*.0625;
+    }
+    else if(mode===3)for(i=0;i<n;i++){b=gl[i>0?i-1:0];c=gl[i];d=gl[i<n-1?i+1:n-1];sm[i]=(b+2*c+d)*.25}
+    else for(i=0;i<n;i++)sm[i]=gl[i];
+    for(i=1;i<n-1;i++)dv[i]=sm[i+1]-sm[i-1];
+    dv[0]=0;dv[n-1]=0;
+    nb=((n-1)/BLK|0)+1;for(k=0;k<nb;k++)bm[k]=0;
+    for(i=0;i<n;i++){a=dv[i];if(a<0)a=-a;k=(i/BLK)|0;if(a>bm[k])bm[k]=a}
+    for(i=2;i<n-2;i++){
+      x=dv[i];ax=x<0?-x:x;if(ax<CFG.minabs)continue;
+      pa=dv[i-1];pc=dv[i+1];
+      if(x>0){if(!(x>=pa&&x>pc))continue}else{if(!(x<=pa&&x<pc))continue}
+      k=(i/BLK)|0;lm=bm[k];
+      if(k>0&&bm[k-1]>lm)lm=bm[k-1];if(k>1&&bm[k-2]>lm)lm=bm[k-2];
+      if(k+1<nb&&bm[k+1]>lm)lm=bm[k+1];if(k+2<nb&&bm[k+2]>lm)lm=bm[k+2];
+      if(ax<CFG.rel*lm)continue;
+      den=pa-2*x+pc;off=den!==0?.5*(pa-pc)/den:0;if(off>1)off=1;else if(off<-1)off=-1;
+      pos=i+off;sg=x>0?1:-1;
+      if(cnt>0&&S[cnt-1]===sg){if(ax>mg[cnt-1]){P[cnt-1]=pos;mg[cnt-1]=ax}}
+      else{P[cnt]=pos;S[cnt]=sg;mg[cnt]=ax;cnt++}
+    }
+    return cnt;
+  }
+
+  function decodeEdges(n,PP,SS,add){
+    if(n<44)return 0;
+    var i,s,m,r,q,ok=0,last=n-2;
+    for(i=0;i<n-1;i++)R[i]=PP[i+1]-PP[i];
+    for(s=0;s+42<=last;s++){
+      if(SS[s]>=0)continue;
+      m=(R[s]+R[s+1]+R[s+2])/3;if(m<.6)continue;
+      if(guard(s,3)===Infinity)continue;
+      r=null;
+      if(s+58<=last&&(s===0||R[s-1]>=2.5*m)){
+        r=ean13(s,m);q=s+59;
+        if(r&&q<=last&&R[q]<2.5*m)r=null;
+        if(r){add(r);ok++;s+=58;continue}
+      }
+      if(s===0||R[s-1]>=5*m){
+        r=ean8(s,m);q=s+43;
+        if(r&&q<=last&&R[q]<5*m)r=null;
+        if(r){add(r);ok++;s+=42}
+      }
+    }
+    return ok;
+  }
+
+  function scanLine(img,w,h,cx,cy,dx,dy,add,par){
+    var M=3,x0=M,x1=w-1-M,y0=M,y1=h-1-M,t0=-1e9,t1=1e9,ta,tb,q;
+    if(dx>1e-6||dx<-1e-6){ta=(x0-cx)/dx;tb=(x1-cx)/dx;if(ta>tb){q=ta;ta=tb;tb=q}if(ta>t0)t0=ta;if(tb<t1)t1=tb}
+    else if(cx<x0||cx>x1)return;
+    if(dy>1e-6||dy<-1e-6){ta=(y0-cy)/dy;tb=(y1-cy)/dy;if(ta>tb){q=ta;ta=tb;tb=q}if(ta>t0)t0=ta;if(tb<t1)t1=tb}
+    else if(cy<y0||cy>y1)return;
+    var n=Math.floor(t1-t0);if(n<44)return;if(n>MAXN)n=MAXN;
+    var nx=-dy,ny=dx,i,j,x,y,u,v,fx,fy,a,b,c,d,s,np=par.length,inv=1/np;
+    for(i=0;i<n;i++)gl[i]=0;
+    for(j=0;j<np;j++){
+      x=cx+t0*dx+par[j]*nx;y=cy+t0*dy+par[j]*ny;
+      for(i=0;i<n;i++){
+        u=x|0;v=y|0;fx=x-u;fy=y-v;a=v*w+u;
+        b=img[a];c=img[a+1];d=img[a+w];s=img[a+w+1];
+        gl[i]+=b+(c-b)*fx+(d-b)*fy+(b-c-d+s)*fx*fy;
+        x+=dx;y+=dy;
+      }
+    }
+    for(i=0;i<n;i++)gl[i]*=inv;
+    var e=extract(n,1),ok=0;
+    if(e>=44){
+      ok+=decodeEdges(e,P,S,add);
+      for(i=0;i<e;i++){P2[i]=-P[e-1-i];S2[i]=-S[e-1-i]}
+      ok+=decodeEdges(e,P2,S2,add);
+    }
+    if(!ok&&CFG.two){
+      e=extract(n,5);
+      if(e>=44){
+        decodeEdges(e,P,S,add);
+        for(i=0;i<e;i++){P2[i]=-P[e-1-i];S2[i]=-S[e-1-i]}
+        decodeEdges(e,P2,S2,add);
+      }
+    }
+  }
+  function scanAngle(img,w,h,deg,step,add,par){
+    var th=deg*Math.PI/180,dx=Math.cos(th),dy=Math.sin(th),nx=-dy,ny=dx,cx=(w-1)/2,cy=(h-1)/2;
+    var e=Math.abs(nx)*(w-1)/2+Math.abs(ny)*(h-1)/2,o;
+    scanLine(img,w,h,cx,cy,dx,dy,add,par);
+    for(o=step;o<e;o+=step){
+      scanLine(img,w,h,cx+o*nx,cy+o*ny,dx,dy,add,par);
+      scanLine(img,w,h,cx-o*nx,cy-o*ny,dx,dy,add,par);
+    }
+  }
+  function half(g,w,h){
+    var nw=w>>1,nh=h>>1,o=new Uint8Array(nw*nh),x,y,i,j;
+    for(y=0;y<nh;y++){i=2*y*w;j=y*nw;for(x=0;x<nw;x++,i+=2)o[j+x]=(g[i]+g[i+1]+g[i+w]+g[i+w+1]+2)>>2}
+    return {g:o,w:nw,h:nh};
+  }
+  function toGray(d,w,h){var n=w*h,g=new Uint8Array(n),i,j;for(i=0,j=0;i<n;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return g}
+
+  var ANG12=[0,15,30,45,60,75,90,105,120,135,150,165];
+  function mk(){
+    var map={};
+    return {map:map,add:function(r){var q=map[r.code];if(!q)q=map[r.code]={code:r.code,fmt:r.fmt,n:0,score:9};q.n++;if(r.score<q.score)q.score=r.score},
+      list:function(){return Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return b.n-a.n||a.score-b.score})}};
+  }
+  /* правило прийняття: код має бути прочитаний хоча б на двох лініях і з достатньо чистим збігом;
+     на випадкових зображеннях без штрих-коду поодинокі «знахідки» трапляються, повторні майже ніколи */
+  function pick(list,minN){
+    var i,q;minN=minN||2;
+    for(i=0;i<list.length;i++){q=list[i];if(q.n>=minN&&q.score<=.22)return q}
+    return null;
+  }
+  function stepFor(w,h,o){return o.step||Math.max(14,Math.min(40,Math.round(Math.min(w,h)/14)))}
+
+  /* синхронний розбір одного кадру (камера): піраміда з кількох масштабів, кути за списком */
+  function decodeGray(g,w,h,o){
+    o=o||{};
+    var angles=o.angles||ANG12,levels=o.levels||3,par=o.par||[-1.5,0,1.5],H=mk(),cur={g:g,w:w,h:h},lv,k,st;
+    var t0=o.budget?performance.now():0,keep=CFG.two;
+    if(o.two!==undefined)CFG.two=o.two;
+    for(lv=0;lv<levels&&cur.w>=64&&cur.h>=48;lv++){
+      st=stepFor(cur.w,cur.h,o);
+      for(k=0;k<angles.length;k++){
+        if(o.budget&&performance.now()-t0>o.budget){lv=levels;break}
+        scanAngle(cur.g,cur.w,cur.h,angles[k],st,H.add,par);
+      }
+      if(lv+1<levels)cur=half(cur.g,cur.w,cur.h);
+    }
+    CFG.two=keep;
+    return H.list();
+  }
+  /* асинхронний розбір фото: не підвішує екран, зупиняється, щойно знайдено код підтверджений двічі */
+  function tick(){return new Promise(function(r){setTimeout(r,0)})}
+  async function decodeAsync(g,w,h,o){
+    o=o||{};
+    var angles=o.angles||ANG12,levels=o.levels||4,par=o.par||[-1.5,0,1.5],H=mk(),cur={g:g,w:w,h:h},lv,k,st,pass,l;
+    var steps=o.dense===false?[1]:[1,.4];
+    for(pass=0;pass<steps.length;pass++){
+      cur={g:g,w:w,h:h};
+      for(lv=0;lv<levels&&cur.w>=64&&cur.h>=48;lv++){
+        st=Math.max(8,stepFor(cur.w,cur.h,o)*steps[pass]);
+        for(k=0;k<angles.length;k++){
+          if(o.cancel&&o.cancel())return [];
+          scanAngle(cur.g,cur.w,cur.h,angles[k],st,H.add,par);
+          if(k%3===2)await tick();
+        }
+        l=H.list();if(pick(l,2))return l;
+        if(lv+1<levels)cur=half(cur.g,cur.w,cur.h);
+      }
+      l=H.list();if(l.length)return l;
+    }
+    return H.list();
+  }
+  return {cfg:CFG,pick:pick,norm:norm,valid:function(c){var n=norm(c);return !!n&&n===String(c)},checkOk:checkOk,toGray:toGray,
+    decodeGray:decodeGray,decodeAsync:decodeAsync,decodeRGBA:function(d,w,h,o){return decodeGray(toGray(d,w,h),w,h,o)}};
+})();
+/* ---------- Штрих-коди: інтерфейс, пошук у Open Food Facts ---------- */
+var BCR={run:0,req:0,timer:0,stream:null,votes:{},frame:0,cache:{},det:undefined,cv:null,cx:null,torch:false,t0:0,hinted:false};
+var BCI='<svg class="snap" viewBox="0 0 24 24"><path d="M3 5v14M6.5 5v14M10 5v14M13 5v14M16.5 5v14M21 5v14"/></svg>';
+var OFF_URL="https://world.openfoodfacts.org/api/v2/product/";
+var OFF_FIELDS="code,product_name,product_name_uk,product_name_en,generic_name,brands,quantity,serving_quantity,nutriments";
+function scanBtn(){return '<div class="grid2"><button class="btn bigb" data-act="scan">'+CAM+'Фото страви</button><button class="btn bigb" data-act="bcopen">'+BCI+'Штрих-код</button></div>'}
+function mealName(){var m=MEALS.filter(function(x){return x[0]===sh.meal})[0];return m?m[1]:""}
+
+/* ---- список продуктів: «мої» (зі штрих-кодом) зверху, видалення, пошук за цифрами коду ---- */
+function foodRow(x){
+  var f=x.f,arm=sh&&sh.del===x.i;
+  return '<div class="item frow"><button class="pickb" data-act="pick" data-v="'+x.i+'"><div class="t"><b>'+esc(f[0])+'</b><span class="muted small">'+(f[5]?BCI.replace('class="snap"','class="snap mini"')+' ':'')+'на 100 г: Б '+f[2]+' · Ж '+f[3]+' · В '+f[4]+'</span></div><span class="num small">'+f[1]+'</span></button>'+
+    (x.my?(arm?'<button class="btn sm danger" data-act="delmy" data-v="'+x.i+'">Видалити?</button>':'<button class="ico" data-act="delmy" data-v="'+x.i+'" aria-label="Видалити продукт">×</button>'):'')+'</div>';
+}
+function foodList(q){
+  q=q.trim().toLowerCase();
+  var all=allFoods().map(function(f,i){return {f:f,i:i,my:i>=FOODS.length}}),a=all,pre="";
+  if(q)a=all.filter(function(x){return x.f[0].toLowerCase().indexOf(q)>=0||(x.f[5]&&String(x.f[5]).indexOf(q)>=0)});
+  a=a.filter(function(x){return x.my}).reverse().concat(a.filter(function(x){return !x.my}));
+  if(/^\d{8,14}$/.test(q)&&BC.norm(q))pre='<button class="btn sm" data-act="bclook" data-v="'+BC.norm(q)+'">Знайти в базі за штрих-кодом '+BC.norm(q)+'</button>';
+  return pre+(a.slice(0,30).map(foodRow).join("")||'<div class="muted small">Нічого не знайдено. Додайте свій продукт нижче.</div>');
+}
+SCAN.delmy=function(d){
+  var i=+d.v;if(!(i>=FOODS.length))return;
+  if(sh.del===i){(S.custom||[]).splice(i-FOODS.length,1);sh.del=-1;save();toast("Продукт видалено")}
+  else sh.del=i;
+  var l=$("#fl"),f=$("#fs");if(l)l.innerHTML=foodList(f?f.value:"");
+};
+
+/* ---- дані з Open Food Facts ---- */
+function bcNum(v){var n=typeof v==="number"?v:parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
+function bcPer100(nu,key,srv){
+  var v=bcNum(nu[key+"_100g"]);if(v!==null)return v;
+  var s=bcNum(nu[key+"_serving"]);if(s!==null&&srv>0)return s/srv*100;
+  return null;
+}
+function bcQty(q){
+  var s=String(q||"").toLowerCase().replace(",","."),m=s.match(/(?:(\d+)\s*[x×х]\s*)?(\d+(?:\.\d+)?)\s*(kg|кг|g|гр|г|ml|мл|cl|сл|l|л)/);
+  if(!m)return 0;
+  var f={kg:1000,"кг":1000,g:1,"гр":1,"г":1,ml:1,"мл":1,cl:10,"сл":10,l:1000,"л":1000}[m[3]]||1,g=(m[1]?+m[1]:1)*parseFloat(m[2])*f;
+  return g>=5&&g<=5000?Math.round(g):0;
+}
+function bcParse(p,code){
+  var nu=p.nutriments||{},srv=bcNum(p.serving_quantity)||0;
+  var k=bcPer100(nu,"energy-kcal",srv);
+  if(k===null){var kj=bcPer100(nu,"energy",srv);if(kj!==null)k=kj/4.184}
+  var ok=function(v,mx){return v!==null&&v>=0&&v<=mx?r1(v):null};
+  var n=String(p.product_name_uk||p.product_name||p.product_name_en||p.generic_name||"").trim(),br=String(p.brands||"").split(",")[0].trim();
+  if(br&&n.toLowerCase().indexOf(br.toLowerCase())<0)n=n?n+" — "+br:br;
+  return {code:code,n:n.slice(0,80),k:ok(k,950),p:ok(bcPer100(nu,"proteins",srv),100),f:ok(bcPer100(nu,"fat",srv),100),c:ok(bcPer100(nu,"carbohydrates",srv),100),
+    srv:(srv>=1&&srv<=1000)?Math.round(srv):0,pack:bcQty(p.quantity),src:"off"};
+}
+async function bcOff(code){
+  var hd={Accept:"application/json"},C=window.Capacitor,to,tp=new Promise(function(_,rej){to=setTimeout(function(){rej({code:"timeout"})},12000)});
+  if(C&&C.isNativePlatform&&C.isNativePlatform())hd["User-Agent"]="Forma/1.0 (personal food tracker for Android)";
+  try{
+    var r=await Promise.race([fetch(OFF_URL+encodeURIComponent(code)+"?fields="+OFF_FIELDS,{headers:hd}),tp]),j=null;
+    if(r.status===404)return null;
+    if(!r.ok)throw {code:r.status===429?"rate":"server"};
+    try{j=await r.json()}catch(e){throw {code:"server"}}
+    if(!j||j.status===0||j.status==="0"||!j.product)return null;
+    return bcParse(j.product,code);
+  }catch(e){throw (e&&e.code)?e:{code:"network"}}
+  finally{clearTimeout(to)}
+}
+function bcErr(c){
+  return {rate:"Забагато запитів до бази. Зачекайте хвилину й спробуйте ще раз.",timeout:"База не відповіла вчасно. Спробуйте ще раз.",
+    network:"Немає зʼєднання з інтернетом.",server:"База Open Food Facts зараз недоступна. Спробуйте пізніше."}[c]||"Не вийшло зв’язатися з базою. Спробуйте ще раз.";
+}
+function bcWarn(P){
+  if(P.k===null)return "У базі є цей товар, але немає калорій. Введіть значення з етикетки (на 100 г).";
+  if(P.p===null||P.f===null||P.c===null)return "У базі немає частини значень БЖВ. Порожні значення записуються як 0.";
+  var e=4*P.p+4*P.c+9*P.f;
+  if(Math.abs(e-P.k)>Math.max(40,.4*P.k))return "Калорії не збігаються з БЖВ (за БЖВ приблизно "+r0(e)+"). Звірте з етикеткою.";
+  return "";
+}
+function bcStoreMine(f){
+  S.custom=S.custom||[];
+  for(var i=0;i<S.custom.length;i++)if(S.custom[i][5]===f[5]){S.custom[i]=f;return}
+  S.custom.push(f);
+}
+function bcBlank(code){return {code:code,n:"",k:null,p:null,f:null,c:null,srv:0,pack:0,src:"manual"}}
+function bcShow(P,note,edit){
+  var b=sh.b;b.st="found";b.P=P;b.edit=!!edit||P.k===null||!P.n;
+  b.note=note||(P.src==="off"?bcWarn(P):"");b.g=P.srv||100;b.save=true;renderBc();
+}
+async function bcLookup(code){
+  sh.mode="bc";var b=sh.b=sh.b||{};b.st="wait";b.code=code;b.msg="";bcStop();renderBc();
+  var my=++BCR.req,mine=(S.custom||[]).filter(function(f){return f[5]===code})[0],P;
+  if(mine){bcShow({code:code,n:mine[0],k:mine[1],p:mine[2],f:mine[3],c:mine[4],srv:0,pack:0,src:"mine"},"Цей продукт уже збережено у «Мої продукти».");return}
+  P=BCR.cache[code];
+  try{if(P===undefined){P=await bcOff(code);BCR.cache[code]=P||false}}
+  catch(e){if(my!==BCR.req||!sh||sh.b!==b)return;b.st="err";b.msg=bcErr(e&&e.code);renderBc();return}
+  if(my!==BCR.req||!sh||sh.mode!=="bc"||sh.b!==b||b.st!=="wait")return;
+  if(P)bcShow(JSON.parse(JSON.stringify(P)),"");
+  else bcShow(bcBlank(code),"Цього штрих-коду немає в базі Open Food Facts. Введіть дані з етикетки (на 100 г): додаток запам’ятає продукт, і наступного разу він знайдеться одразу.",true);
+}
+
+/* ---- екрани ---- */
+function bcHead(t){return '<div class="row between"><h2>'+t+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'}
+function bcFld(id,lb,v){return '<label>'+lb+'<input id="'+id+'" type="number" inputmode="decimal" step="any" value="'+(v===null||v===undefined?"":v)+'"></label>'}
+function bcFoundHtml(){
+  var b=sh.b,P=b.P,h=bcHead("Штрих-код");
+  h+='<div><b>'+esc(P.n||"Без назви")+'</b><div class="muted small">'+esc(P.code)+' · додати до: '+esc(mealName())+'</div></div>';
+  if(b.note)h+='<div class="banner"><span>'+esc(b.note)+'</span></div>';
+  if(b.edit)h+='<label>Назва<input id="b_n" type="text" maxlength="80" value="'+esc(P.n)+'"></label><div class="muted small">Значення на 100 г</div><div class="grid2">'+
+    bcFld("b_k","Ккал",P.k)+bcFld("b_p","Білки, г",P.p)+bcFld("b_f","Жири, г",P.f)+bcFld("b_c","Вуглеводи, г",P.c)+'</div>';
+  else h+='<div class="card" style="background:var(--bg)"><div class="muted small">На 100 г</div><div class="row between"><span class="num" style="font-size:20px">'+r0(P.k)+' ккал</span><span class="muted small">Б '+r1(P.p||0)+' · Ж '+r1(P.f||0)+' · В '+r1(P.c||0)+'</span></div><button class="btn sm ghost" data-act="bcedit">Змінити дані</button></div>';
+  h+='<label>Вага, '+gU()+'<input id="b_g" type="number" inputmode="decimal" step="any" value="'+fmtG(b.g)+'"></label>';
+  var ch=[];if(P.srv)ch.push([P.srv,"Порція "]);if(P.pack&&P.pack!==P.srv)ch.push([P.pack,"Упаковка "]);if(P.srv!==100&&P.pack!==100)ch.push([100,""]);
+  h+='<div class="row wrap">'+ch.map(function(c){return '<button class="btn sm" data-act="bcw" data-v="'+c[0]+'">'+c[1]+fmtG(c[0])+' '+gU()+'</button>'}).join("")+'</div>';
+  h+='<div id="b_pv" class="card" style="background:var(--bg)"></div>'+
+    '<label class="chk"><input id="b_s" type="checkbox"'+(b.save?' checked':'')+'><span>Запам’ятати продукт у «Мої продукти»</span></label>'+
+    '<button class="btn pri" data-act="bcadd">Додати в щоденник</button>'+
+    '<div class="grid2"><button class="btn" data-act="bcadd" data-next="1">Додати й сканувати ще</button><button class="btn" data-act="bcrescan">Сканувати інший</button></div>';
+  if(P.src==="off")h+='<div class="muted small">Дані про продукт: Open Food Facts, ліцензія ODbL. Їх вносять користувачі, тому звіряйте з етикеткою.</div>';
+  return h;
+}
+function renderBc(){
+  var b=sh.b,h;
+  if(b.st==="found")h=bcFoundHtml();
+  else{
+    h=bcHead("Штрих-код");
+    if(b.st==="cam")h+='<div class="vbox"><video id="bcv" playsinline muted autoplay aria-label="Камера"></video><div class="aim"><i></i><i></i><i></i><i></i><div class="ln"></div></div></div>'+
+      '<div class="muted small" id="b_st" role="status">'+esc(b.msg||"Наведіть камеру на штрих-код на етикетці й тримайте телефон рівно.")+'</div>'+
+      '<div class="grid3"><button class="btn sm" data-act="bcphoto">Фото</button><label class="btn sm" for="bph2">Галерея</label><button class="btn sm" data-act="bcmanual">Цифри</button></div>'+
+      '<button class="btn sm" id="b_t" data-act="bctorch" hidden aria-pressed="false">Ліхтарик</button><button class="btn sm ghost" data-act="bcback">← До пошуку</button>';
+    else if(b.st==="off")h+='<div class="card" style="background:var(--bg)"><div>'+esc(b.msg||"Камеру вимкнено.")+'</div></div>'+
+      '<div class="grid2"><button class="btn pri" data-act="bcrescan">Увімкнути камеру</button><button class="btn" data-act="bcphoto">Зробити фото</button><label class="btn" for="bph2">З галереї</label><button class="btn" data-act="bcmanual">Ввести цифри</button></div>'+
+      '<button class="btn sm ghost" data-act="bcback">← До пошуку</button>';
+    else if(b.st==="man")h+='<label>Цифри під штрих-кодом<input id="b_d" type="text" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Наприклад: 5449000000996" value="'+esc(b.d||"")+'"></label>'+
+      '<div class="err" id="b_dm"></div><button class="btn pri" data-act="bcgo">Знайти</button><button class="btn sm ghost" data-act="bcrescan">← До камери</button>';
+    else if(b.st==="wait"||b.st==="pho")h+='<div class="card" style="background:var(--bg)">'+(b.code?'<b class="num">'+esc(b.code)+'</b>':'')+'<div class="muted">'+(b.st==="pho"?"Шукаю штрих-код на фото…":"Шукаю товар у базі Open Food Facts…")+'</div></div><button class="btn" data-act="bcrescan">Скасувати</button>';
+    else if(b.st==="err")h+='<div class="card" style="background:var(--bg)"><b class="num">'+esc(b.code||"")+'</b><div class="err">'+esc(b.msg)+'</div></div>'+
+      '<div class="grid2"><button class="btn pri" data-act="bclook" data-v="'+esc(b.code||"")+'">Спробувати ще</button><button class="btn" data-act="bcown">Ввести вручну</button></div><button class="btn sm ghost" data-act="bcrescan">← До камери</button>';
+  }
+  $("#layer").innerHTML='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true">'+h+'</div></div>';
+  if(b.st==="found")bcPrev();
+}
+function bcVals(){
+  var b=sh.b,P=b.P,e;
+  if(b.edit){e=$("#b_n");if(e)P.n=e.value;
+    [["b_k","k"],["b_p","p"],["b_f","f"],["b_c","c"]].forEach(function(a){var i=$("#"+a[0]);if(i)P[a[1]]=i.value.trim()===""?null:Math.max(0,num(i.value))})}
+  e=$("#b_g");if(e&&e.dataset.t==="1")b.g=Math.max(0,gFrom(num(e.value)));
+  e=$("#b_s");if(e)b.save=e.checked;
+}
+function bcPrev(){
+  var b=sh&&sh.b,e=$("#b_pv");if(!b||!e)return;bcVals();
+  var P=b.P,q=b.g/100;
+  e.innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+r0((P.k||0)*q)+' ккал</span><span class="muted small">Б '+r1((P.p||0)*q)+' · Ж '+r1((P.f||0)*q)+' · В '+r1((P.c||0)*q)+'</span></div>';
+}
+function bcCard(){
+  var n=(S.custom||[]).filter(function(f){return f[5]}).length;
+  return '<div class="card"><h2>Штрих-коди</h2><div class="muted small">Сканер читає штрих-код на етикетці й шукає продукт у відкритій базі Open Food Facts (openfoodfacts.org, ліцензія ODbL). Відео з камери нікуди не надсилається: у базу йде лише номер штрих-коду.</div>'+
+    '<div class="muted small">Дані в базі вносять волонтери, тому вони бувають неточними або неповними. Звіряйте з етикеткою. Продукти, які ви зберегли, лежать у списку «Мої продукти» на цьому телефоні'+(n?': '+n+' зі штрих-кодом':'')+'.</div></div>';
+}
+/* ---------- Штрих-коди: камера, фото, обробники ---------- */
+function bcStop(){
+  clearTimeout(BCR.timer);BCR.run++;
+  if(BCR.stream){BCR.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});BCR.stream=null}
+  var v=$("#bcv");if(v){try{v.srcObject=null}catch(e){}}
+  BCR.torch=false;
+}
+function bcSay(t){var e=$("#b_st");if(e)e.textContent=t}
+function bcOffState(m){if(!sh||!sh.b)return;sh.b.st="off";sh.b.msg=m;renderBc()}
+function bcPause(m){if(sh&&sh.mode==="bc"&&sh.b&&sh.b.st==="cam"){bcStop();bcOffState(m)}}
+function bcCamErr(e){
+  var n=e&&e.name;
+  if(n==="NotAllowedError"||n==="SecurityError"||n==="PermissionDeniedError")return "Немає доступу до камери. Дозвольте її для «Форми»: Налаштування телефона → Застосунки → Форма → Дозволи → Камера. Або скористайтеся фото чи введіть цифри.";
+  if(n==="NotReadableError"||n==="TrackStartError"||n==="AbortError")return "Камеру зараз використовує інший застосунок. Закрийте його й спробуйте ще раз, або скористайтеся фото.";
+  return "Не вдалося увімкнути камеру. Скористайтеся фото або введіть цифри.";
+}
+function bcInitDet(){
+  if(BCR.det!==undefined)return;BCR.det=null;
+  try{if(window.BarcodeDetector&&BarcodeDetector.getSupportedFormats){BarcodeDetector.getSupportedFormats().then(function(fm){
+    var w=["ean_13","ean_8","upc_a"].filter(function(x){return fm.indexOf(x)>=0});
+    if(w.length)BCR.det=new BarcodeDetector({formats:w});
+  }).catch(function(){})}}catch(e){}
+}
+function bcGot(code){bcStop();try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}bcLookup(code)}
+function bcTitle(P){return String(P.n||"").trim().slice(0,80)}
+
+var BC_A=[0,30,60,90,120,150],BC_B=[15,45,75,105,135,165];
+async function bcFrame(v,my){
+  var i,c,r;
+  if(BCR.det){
+    try{r=await BCR.det.detect(v);for(i=0;i<r.length;i++){c=BC.norm(r[i].rawValue);if(c){if(my===BCR.run)bcGot(c);return}}}
+    catch(e){BCR.det=null}
+  }
+  var b=v.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw||!vh||b.width<20||b.height<20)return;
+  var sc=Math.max(b.width/vw,b.height/vh),rw=Math.min(vw,b.width/sc),rh=Math.min(vh,b.height/sc),sx=(vw-rw)/2,sy=(vh-rh)/2;
+  var k=Math.min(1,1600/Math.max(rw,rh)),cw=Math.max(64,Math.round(rw*k)),ch=Math.max(64,Math.round(rh*k));
+  var cv=BCR.cv||(BCR.cv=document.createElement("canvas"));
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;BCR.cx=null}
+  var x=BCR.cx||(BCR.cx=cv.getContext("2d",{willReadFrequently:true}));
+  x.drawImage(v,sx,sy,rw,rh,0,0,cw,ch);
+  var d=x.getImageData(0,0,cw,ch),g=BC.toGray(d.data,cw,ch),f=BCR.frame++;
+  var res=BC.decodeGray(g,cw,ch,{angles:(f%2)?BC_B:BC_A,levels:3,two:(f%4>1)?1:0,budget:90}),top=BC.pick(res,2);
+  if(!top||my!==BCR.run)return;
+  var now=Date.now(),q=BCR.votes[top.code]||(BCR.votes[top.code]={n:0,t:0});
+  if(now-q.t>2500)q.n=0;
+  q.n+=top.n>=4?2:1;q.t=now;
+  if(q.n>=2)bcGot(top.code);
+}
+async function bcLoop(my){
+  if(my!==BCR.run)return;
+  var t0=performance.now(),v=$("#bcv");
+  if(v&&v.readyState>=2&&v.videoWidth){try{await bcFrame(v,my)}catch(e){}}
+  if(my!==BCR.run)return;
+  if(!BCR.hinted&&Date.now()-BCR.t0>9000){BCR.hinted=true;bcSay("Не виходить? Піднесіть ближче (10–20 см), додайте світла або ввімкніть ліхтарик.")}
+  BCR.timer=setTimeout(function(){bcLoop(my)},Math.max(40,140-(performance.now()-t0)));
+}
+async function bcStart(){
+  bcStop();var my=BCR.run,b=sh&&sh.b;
+  if(!b||b.st!=="cam")return;
+  var md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){bcOffState("Камера недоступна в цьому застосунку. Скористайтеся фото або введіть цифри.");return}
+  bcInitDet();
+  var hint=setTimeout(function(){if(my===BCR.run)bcSay("Чекаю на камеру… Якщо запит дозволу не з’явився, скористайтеся «Фото» або «Цифри».")},6000),st=null;
+  try{st=await md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){
+    if(e&&(e.name==="OverconstrainedError"||e.name==="NotFoundError"||e.name==="ConstraintNotSatisfiedError")){try{st=await md.getUserMedia({video:true,audio:false});e=null}catch(e2){e=e2}}
+    if(!st){clearTimeout(hint);if(my===BCR.run)bcOffState(bcCamErr(e));return}
+  }
+  clearTimeout(hint);
+  if(my!==BCR.run||!sh||!sh.b||sh.b.st!=="cam"){st.getTracks().forEach(function(t){t.stop()});return}
+  BCR.stream=st;
+  var v=$("#bcv"),tr=st.getVideoTracks()[0];
+  tr.addEventListener("ended",function(){if(my===BCR.run)bcPause("Камеру відключено. Натисніть «Увімкнути камеру».")});
+  v.srcObject=st;try{await v.play()}catch(e){}
+  try{
+    var cp=tr.getCapabilities?tr.getCapabilities():{};
+    if(cp.torch){var tb=$("#b_t");if(tb)tb.hidden=false}
+    if(cp.focusMode&&cp.focusMode.indexOf("continuous")>=0)await tr.applyConstraints({advanced:[{focusMode:"continuous"}]});
+  }catch(e){}
+  BCR.votes={};BCR.frame=0;BCR.t0=Date.now();BCR.hinted=false;BCR.torch=false;
+  bcLoop(my);
+}
+
+/* ---- фото зі штрих-кодом (камера телефона або галерея) ---- */
+async function bcPhoto(f){
+  sh.mode="bc";var b=sh.b=sh.b||{};bcStop();b.st="pho";b.code="";b.msg="";renderBc();
+  var my=++BCR.req,live=function(){return my===BCR.req&&sh&&sh.mode==="bc"&&sh.b===b};
+  try{
+    var bm=null;
+    if(window.createImageBitmap){try{bm=await createImageBitmap(f)}catch(e){bm=null}}
+    if(!bm)bm=await new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);res(im)};im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u});
+    var ow=bm.width||bm.naturalWidth,oh=bm.height||bm.naturalHeight,k=Math.min(1,3000/Math.max(ow,oh)),w=Math.max(64,Math.round(ow*k)),h=Math.max(64,Math.round(oh*k));
+    var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+    var x=cv.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(bm,0,0,w,h);
+    if(bm.close)bm.close();
+    bcInitDet();
+    if(BCR.det){try{var rr=await BCR.det.detect(cv);for(var i=0;i<rr.length;i++){var c0=BC.norm(rr[i].rawValue);if(c0&&live()){bcGot(c0);return}}}catch(e){BCR.det=null}}
+    var g=BC.toGray(x.getImageData(0,0,w,h).data,w,h);cv.width=cv.height=1;
+    var res=await BC.decodeAsync(g,w,h,{cancel:function(){return !live()}});
+    if(!live())return;
+    var top=BC.pick(res,2);
+    if(top){bcGot(top.code);return}
+    b.st="off";b.msg="На фото не вдалося прочитати штрих-код. Сфотографуйте ближче й різкіше, щоб штрих-код займав майже весь кадр, або введіть цифри.";renderBc();
+  }catch(e){
+    if(!live())return;
+    b.st="off";b.msg="Не вдалося відкрити це фото. Спробуйте інше.";renderBc();
+  }
+}
+
+/* ---- дії ---- */
+SCAN.bcopen=function(){sh.mode="bc";sh.b={st:"cam",msg:""};renderBc();bcStart()};
+SCAN.bcrescan=function(){BCR.req++;bcStop();sh.mode="bc";sh.b={st:"cam",msg:""};renderBc();bcStart()};
+SCAN.bcback=function(){BCR.req++;bcStop();sh.mode="search";sh.b=null;openSheet()};
+SCAN.bcmanual=function(){BCR.req++;bcStop();sh.mode="bc";sh.b={st:"man",d:""};renderBc();var i=$("#b_d");if(i)i.focus()};
+SCAN.bcgo=function(){
+  var i=$("#b_d"),c=BC.norm(i?i.value:""),m=$("#b_dm");
+  if(!c){if(m)m.textContent="Перевірте цифри: у штрих-коді 13 цифр (іноді 8 або 12), остання цифра контрольна.";return}
+  bcLookup(c);
+};
+SCAN.bclook=function(d){var c=(d&&d.v)||(sh.b&&sh.b.code)||"";if(c)bcLookup(c)};
+SCAN.bcown=function(){bcShow(bcBlank(sh.b.code),"Введіть дані з етикетки (на 100 г).",true)};
+SCAN.bcedit=function(){bcVals();sh.b.edit=true;renderBc()};
+SCAN.bcw=function(d){var e=$("#b_g");if(e){sh.b.g=+d.v;e.value=fmtG(sh.b.g);e.dataset.t="";bcPrev()}};
+SCAN.bcphoto=function(){
+  BCR.req++;bcStop();sh.mode="bc";sh.b={st:"off",msg:"Зробіть фото штрих-коду так, щоб він займав майже весь кадр. Якщо фото не вибрано, натисніть кнопку ще раз."};
+  renderBc();var i=$("#bph1");if(i)i.click();
+};
+SCAN.bctorch=async function(){
+  var t=BCR.stream&&BCR.stream.getVideoTracks()[0];if(!t)return;
+  try{BCR.torch=!BCR.torch;await t.applyConstraints({advanced:[{torch:BCR.torch}]});var e=$("#b_t");if(e)e.setAttribute("aria-pressed",String(BCR.torch))}
+  catch(x){BCR.torch=false;toast("Ліхтарик недоступний")}
+};
+SCAN.bcadd=function(d){
+  var b=sh&&sh.b;if(!b||b.st!=="found")return;bcVals();
+  var P=b.P,name=bcTitle(P);
+  if(!name){toast("Вкажіть назву");return}
+  if(P.k===null){toast("Вкажіть калорії на 100 г (0, якщо їх немає)");return}
+  if(!(b.g>0)){toast("Вкажіть вагу");return}
+  var f=[name,P.k,P.p||0,P.f||0,P.c||0,P.code],q=b.g/100;
+  if(b.save)bcStoreMine(f);
+  (S.meals[cur]=S.meals[cur]||[]).push({id:uid(),m:sh.meal,n:name,g:b.g,kcal:f[1]*q,p:f[2]*q,f:f[3]*q,c:f[4]*q});
+  save();render();toast("Додано");
+  if(d&&d.next)SCAN.bcrescan();else closeSheet();
+};
+
+/* ---- події ---- */
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(sh&&sh.mode==="bc"&&sh.b&&sh.b.st==="found"&&t.id&&t.id.indexOf("b_")===0&&t.id!=="b_s"){if(t.id==="b_g")t.dataset.t="1";bcPrev()}
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if((t.id==="bph1"||t.id==="bph2")&&sh){
+    var f=t.files&&t.files[0];t.value="";if(!f)return;
+    if(f.type.indexOf("image/")!==0){toast("Це не фото");return}
+    bcPhoto(f);
+  }else if(t.id==="b_s"&&sh&&sh.b)sh.b.save=t.checked;
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="b_d"){e.preventDefault();SCAN.bcgo()}});
+document.addEventListener("visibilitychange",function(){if(document.hidden)bcPause("Камеру вимкнено, поки застосунок був у фоні. Натисніть «Увімкнути камеру».")});
+(function(){
+  var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;
+  if(A&&A.addListener)A.addListener("appStateChange",function(s){if(s&&s.isActive===false)bcPause("Камеру вимкнено, поки застосунок був у фоні. Натисніть «Увімкнути камеру».")});
+})();
+var _stopCtl0=stopCtl;stopCtl=function(){_stopCtl0();BCR.req++;bcStop()};
+(function(){
+  [["bph1",1],["bph2",0]].forEach(function(a){
+    var i=document.createElement("input");i.type="file";i.id=a[0];i.hidden=true;i.accept="image/*";
+    if(a[1])i.setAttribute("capture","environment");document.body.appendChild(i);
+  });
+})();
+</script>
+<script>
+/* ---------- Кнопка «Назад» на Android ---------- */
+(function(){
+  var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;
+  A.addListener("backButton",function(){
+    if(sh){if(sh.mode==="bc"&&sh.b&&["found","err","man","wait","pho"].indexOf(sh.b.st)>=0){SCAN.bcrescan();return}closeSheet();return}
+    if(tab==="work"&&editing){editing=null;render();return}
+    if(tab!=="today"){tab="today";editing=null;render();window.scrollTo(0,0);return}
+    A.exitApp();
+  });
+})();
+</script>
+</body>
+</html>

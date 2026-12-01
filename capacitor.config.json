@@ -1,0 +1,10 @@
+{
+  "appId": "com.forma.tracker",
+  "appName": "Форма",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
