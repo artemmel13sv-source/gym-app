@@ -192,6 +192,20 @@ body:has(.fab) .toast{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 .nwarn{color:var(--warn)}
 details.cx summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
 details.cx .grid2{margin-top:8px}
+.mcard{background:var(--surface);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 10%,var(--surface)) 0,var(--surface) 76px)}
+.mhead{display:flex;align-items:center;gap:12px}
+.mico{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mc);background:var(--soft);background:color-mix(in srgb,var(--mc) 18%,transparent)}
+.mico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mtit{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.camx{position:fixed;inset:0;z-index:50;background:#000;color:#fff}
+.camx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;pointer-events:none}
+.camtop{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));font-size:14px;text-align:center;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.cambar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:28px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.cambar .btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28);min-width:96px}
+.camshut{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;flex:none}
+.camshut i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .08s}
+.camshut:active i{transform:scale(.88)}
 body:has(.rest) .toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
@@ -345,7 +359,7 @@ function vFood(){
   h+=(window.waterCard?waterCard(cur):"");h+=(window.microCard?microCard(cur):"");
   MEALS.forEach(function(m){
     var it=dayMeals(cur).filter(function(x){return x.m===m[0]}),sum=it.reduce(function(a,x){return a+x.kcal},0);
-    h+='<div class="card"><div class="row between"><h2>'+m[1]+'</h2><span class="muted small num">'+r0(sum)+' ккал</span></div>';
+    h+='<div class="card mcard" style="--mc:var('+({b:"--fat",l:"--cal",d:"--carb",s:"--acc"}[m[0]]||"--acc")+')">'+(window.mealHead?mealHead(m,it,sum):'<div class="row between"><h2>'+m[1]+'</h2><span class="muted small num">'+r0(sum)+' ккал</span></div>');
     it.forEach(function(x){h+='<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small">'+(window.mealAmt?mealAmt(x):fmtG(x.g)+' '+gU())+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">×</button></div>'});
     if(!it.length)h+='<div class="muted small">Порожньо</div>'+(window.mealRep?mealRep(m[0]):'');
     h+='<div class="row wrap"><button class="btn sm ghost" data-act="add" data-v="'+m[0]+'">+ Додати</button>'+(window.mealSave?mealSave(m[0],it):'')+'</div></div>';
@@ -675,7 +689,7 @@ function renderScan(){
   var h='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true"><div class="row between"><h2>Скан їжі</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>';
   if(!sh.thumb&&!sh.file){
     h+='<div class="muted small">Сфотографуйте страву зверху при хорошому світлі. Якщо знаєте склад або вагу, напишіть це перед розпізнаванням: оцінка буде точнішою.</div>'+
-      '<div class="grid2"><label class="btn" for="ph1">'+CAM+'Камера</label><label class="btn" for="ph2">Галерея</label></div><button class="btn sm ghost" data-act="scanback">← До пошуку</button>';
+      '<div class="grid2"><button class="btn" data-act="camfood">'+CAM+'Камера</button><label class="btn" for="ph2">Галерея</label></div><button class="btn sm ghost" data-act="scanback">← До пошуку</button>';
   }else{
     h+=(sh.thumb?'<img class="shot" alt="Фото страви" src="'+sh.thumb+'">':'')+
       '<label>Опис, за бажанням<input id="sht" type="text" maxlength="200" placeholder="'+(imp()?"Наприклад: гречка з куркою, близько 10 oz":"Наприклад: гречка з куркою, близько 300 г")+'" value="'+esc(sh.hint||"")+'"'+(sh.busy?' disabled':'')+'></label>'+
@@ -1352,7 +1366,7 @@ SCAN.bcbasis=function(d){
 SCAN.bcw=function(d){var e=$("#b_g");if(e){sh.b.g=+d.v;sh.b.gt=1;e.value=fmtG(sh.b.g);e.dataset.t="";bcPrev()}};
 SCAN.bcphoto=function(){
   BCR.req++;bcStop();sh.mode="bc";sh.b={st:"off",msg:"Зробіть фото штрих-коду так, щоб він займав майже весь кадр. Якщо фото не вибрано, натисніть кнопку ще раз."};
-  renderBc();var i=$("#bph1");if(i)i.click();
+  renderBc();if(window.camxStart)camxStart("bph1","bph2","Наведіть на штрих-код так, щоб він займав майже весь кадр");else{var i=$("#bph1");if(i)i.click()}
 };
 SCAN.bctorch=async function(){
   var t=BCR.stream&&BCR.stream.getVideoTracks()[0];if(!t)return;
@@ -2140,6 +2154,67 @@ function offMicro(p){
 (function(){if(typeof bcParse!=="function")return;var _bp=bcParse;bcParse=function(p,code){var P=_bp(p,code);try{P.mi=offMicro(p)}catch(e){}return P}})();
 </script>
 <script>
+/* ---------- Камера в застосунку: фото страви й штрих-коду ---------- */
+var CAMX=null;
+function camxOpen(){return !!CAMX}
+function camxClose(){
+  if(CAMX&&CAMX.st){try{CAMX.st.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+  CAMX=null;var o=document.getElementById("camx");if(o)o.remove();
+}
+function camxNative(target,msg){camxClose();if(msg)toast(msg);var i=document.getElementById(target);if(i)i.click()}
+async function camxStart(target,gal,hint){
+  camxClose();
+  var md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){camxNative(target);return}
+  var o=document.createElement("div");o.id="camx";o.className="camx";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Камера");
+  o.innerHTML='<video id="camv" autoplay playsinline muted></video><div class="camwait" id="camw">Вмикаю камеру…</div>'+
+    '<div class="camtop">'+hint+'</div><div class="cambar"><button class="btn sm" data-act="camgal">Галерея</button>'+
+    '<button class="camshut" data-act="camshot" aria-label="Зробити фото"><i></i></button><button class="btn sm" data-act="camclose">Скасувати</button></div>';
+  document.body.appendChild(o);
+  var my=CAMX={target:target,gal:gal,st:null},st=null,err=null;
+  try{st=await md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){err=e;if(e&&(e.name==="OverconstrainedError"||e.name==="NotFoundError"||e.name==="ConstraintNotSatisfiedError")){try{st=await md.getUserMedia({video:true,audio:false});err=null}catch(e2){err=e2}}}
+  if(CAMX!==my){if(st)st.getTracks().forEach(function(t){t.stop()});return}
+  if(!st){camxNative(target,err&&(err.name==="NotAllowedError"||err.name==="SecurityError")?"Немає дозволу на камеру. Дозвольте його в налаштуваннях телефона або виберіть фото з галереї.":"Не вдалося увімкнути камеру");return}
+  my.st=st;var v=document.getElementById("camv");if(!v)return;v.srcObject=st;
+  try{await v.play()}catch(e){}
+  var w=document.getElementById("camw");if(w)w.hidden=true;
+}
+function camxDeliver(target,f){
+  var i=document.getElementById(target);if(!i)return;
+  try{var dt=new DataTransfer();dt.items.add(f);i.files=dt.files;i.dispatchEvent(new Event("change",{bubbles:true}))}
+  catch(e){toast("Не вдалося передати фото. Виберіть його з галереї.")}
+}
+SCAN.camshot=function(){
+  var v=document.getElementById("camv");if(!CAMX||!v||!v.videoWidth)return;
+  var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  var t=CAMX.target;
+  c.toBlob(function(b){camxClose();if(!b){toast("Не вдалося зробити фото");return}
+    var f;try{f=new File([b],"photo.jpg",{type:"image/jpeg"})}catch(e){f=b;f.name="photo.jpg"}
+    camxDeliver(t,f)},"image/jpeg",0.92);
+};
+SCAN.camgal=function(){var g=CAMX&&CAMX.gal;camxClose();var i=g&&document.getElementById(g);if(i)i.click()};
+SCAN.camclose=function(){camxClose()};
+SCAN.camfood=function(){camxStart("ph1","ph2","Сфотографуйте страву зверху, щоб усе було добре видно")};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&CAMX)camxClose()});
+(function(){var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(A&&A.addListener)A.addListener("appStateChange",function(s){if(s&&s.isActive===false&&CAMX)camxClose()})})();
+/* ---- іконки прийомів їжі ---- */
+var MICO={
+  b:"M5 11h11v3.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5zM16 12h1.5a2.5 2.5 0 0 1 0 5h-1.9M8 4.5c0 1 1 1.2 1 2.2M11.5 4.5c0 1 1 1.2 1 2.2",
+  l:"M3.5 12h17a8.5 8.5 0 0 1-17 0zM9 20.5h6M9 4.5c-.8.9.8 1.6 0 2.5M12 3.5c-.8.9.8 1.6 0 2.5M15 4.5c-.8.9.8 1.6 0 2.5",
+  d:"M19.5 14.5A7.5 7.5 0 1 1 10 4.5a6 6 0 0 0 9.5 10zM17 3.5v3M15.5 5h3",
+  s:"M12 8.2c-2.2-1.6-7-1.2-7 4.3 0 3.7 2.6 7.5 4.6 7.5.9 0 1.6-.5 2.4-.5s1.5.5 2.4.5c2 0 4.6-3.8 4.6-7.5 0-5.5-4.8-5.9-7-4.3zM12 8c0-2 1-3.5 3-4"
+};
+var MCOL={b:"--fat",l:"--cal",d:"--carb",s:"--acc"};
+window.mealHead=function(m,it,sum){
+  var P=0,F=0,C=0;it.forEach(function(x){P+=num(x.p);F+=num(x.f);C+=num(x.c)});
+  return '<div class="mhead"><span class="mico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+MICO[m[0]]+'"/></svg></span>'+
+    '<div class="mtit"><h2>'+m[1]+'</h2>'+(it.length?'<span class="muted small">Б '+r0(P)+' · Ж '+r0(F)+' · В '+r0(C)+'</span>':'')+'</div>'+
+    '<span class="muted small num">'+r0(sum)+' ккал</span></div>';
+};
+</script>
+<script>
 /* ---------- Мова й тема ---------- */
 (function(){
 var D=[
@@ -2810,7 +2885,14 @@ var D=[
 ["Клітковина, г","Клетчатка, г","Fiber, g"],
 ["Цукри, г","Сахара, г","Sugars, g"],
 ["Насичені жири, г","Насыщенные жиры, г","Saturated fat, g"],
-["Сіль, г","Соль, г","Salt, g"]
+["Сіль, г","Соль, г","Salt, g"],
+["Вмикаю камеру…","Включаю камеру…","Starting the camera…"],
+["Немає дозволу на камеру. Дозвольте його в налаштуваннях телефона або виберіть фото з галереї.","Нет разрешения на камеру. Разрешите его в настройках телефона или выберите фото из галереи.","No camera permission. Allow it in your phone settings or pick a photo from the gallery."],
+["Не вдалося увімкнути камеру","Не удалось включить камеру","Couldn’t start the camera"],
+["Не вдалося передати фото. Виберіть його з галереї.","Не удалось передать фото. Выберите его из галереи.","Couldn’t pass the photo. Pick it from the gallery."],
+["Не вдалося зробити фото","Не удалось сделать фото","Couldn’t take the photo"],
+["Сфотографуйте страву зверху, щоб усе було добре видно","Сфотографируйте блюдо сверху, чтобы всё было хорошо видно","Shoot the dish from above so everything is clearly visible"],
+["Наведіть на штрих-код так, щоб він займав майже весь кадр","Наведите на штрих-код так, чтобы он занимал почти весь кадр","Point at the barcode so it fills almost the whole frame"]
 ];
 var CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 function nz(s){return s.replace(/[’ʼ]/g,"'")}
@@ -2938,6 +3020,7 @@ apply();
 (function(){
   var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;
   A.addListener("backButton",function(){
+    if(window.camxOpen&&camxOpen()){camxClose();return}
     if(sh){if(sh.mode==="bc"&&sh.b&&["found","err","man","wait","pho"].indexOf(sh.b.st)>=0){SCAN.bcrescan();return}closeSheet();return}
     if(wmenu){wmenu=null;render();return}
     if(tab==="work"&&editing){editing=null;render();return}
