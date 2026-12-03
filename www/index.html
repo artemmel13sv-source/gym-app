@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Форма</title>
 <meta name="theme-color" content="#1E7A5A">
+<script>
+var LANG="uk",THEME="system",TR=function(s){return s};
+(function(){try{var l=localStorage.getItem("forma:lang");if(l==="ru"||l==="en")LANG=l;var t=localStorage.getItem("forma:theme");if(t==="light"||t==="dark")THEME=t}catch(e){}})();
+function applyTheme(){
+  var r=document.documentElement;
+  if(THEME==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",THEME);
+  var dark=THEME==="dark"||(THEME==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#111512":"#1E7A5A");
+}
+applyTheme();
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(THEME==="system")applyTheme()})}catch(e){}
+document.documentElement.lang=LANG;
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
@@ -114,6 +127,15 @@ label.btn{flex-direction:row;align-items:center;justify-content:center;gap:8px;f
 .aim .ln{position:absolute;left:3%;right:3%;top:50%;height:2px;border-radius:2px;background:#ff4d3d;box-shadow:0 0 8px #ff4d3d}
 @media (prefers-reduced-motion:no-preference){.aim .ln{animation:bcl 1.8s ease-in-out infinite alternate}@keyframes bcl{from{top:12%}to{top:88%}}}
 </style>
+<style>
+:root{--water:#2B86C9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--water:#6BB6EC}}
+:root[data-theme="dark"]{--water:#6BB6EC}
+.dropi{color:var(--water);width:18px;height:18px;margin-right:6px;vertical-align:-3px}
+.dlist{max-height:40vh;overflow:auto;overscroll-behavior:contain}
+body{overflow-wrap:anywhere}
+.item .t,.row>div{min-width:0}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -141,6 +163,15 @@ var GOALS={lose:["Схуднути",-400],keep:["Тримати вагу",0],gai
 
 /* ---------- Допоміжне ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
+function nm(s){return '<span data-nt>'+esc(s)+'</span>'}
+function norm(o){var f=fresh();
+  if(!o||typeof o!=="object"||Array.isArray(o))o=f;
+  if(!o.p||typeof o.p!=="object"||Array.isArray(o.p))o.p=f.p;else o.p=Object.assign(f.p,o.p);
+  ["meals","wt","water"].forEach(function(k){if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
+  ["wk","mydr"].forEach(function(k){if(!Array.isArray(o[k]))o[k]=[]});
+  if(o.custom!==undefined&&!Array.isArray(o.custom))o.custom=[];
+  return o}
+function recHtml(c){return '<div class="muted small">Рекомендація (формула Міффліна — Сан-Жеора)</div><div class="num" style="font-size:20px">'+c.kcal+' ккал</div><div class="muted small">Б '+c.pro+' · Ж '+c.fat+' · В '+c.carb+' г · базовий обмін '+c.bmr+'</div>'}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
@@ -162,9 +193,10 @@ function freshKeep(){var u=S.p&&S.p.units,n=fresh();if(u)n.p.units=u;return n}
 
 /* ---------- Стан ---------- */
 var LS="forma:v1";
-function fresh(){return {p:{units:"metric",sex:"m",age:30,h:175,w:75,act:1.55,goal:"keep",kcal:2300,pro:135,fat:68,carb:290},meals:{},wk:[],wt:{},demo:false,t:0}}
+function fresh(){return {p:{units:"metric",sex:"m",age:30,h:175,w:75,act:1.55,goal:"keep",kcal:2300,pro:135,fat:68,carb:290},meals:{},wk:[],wt:{},water:{},mydr:[],demo:false,t:0}}
 var S=fresh();
-try{var raw=localStorage.getItem(LS);if(raw){S=Object.assign(fresh(),JSON.parse(raw))}}catch(e){}
+var BADLOAD=false;
+try{var raw=localStorage.getItem(LS);if(raw){S=norm(Object.assign(fresh(),JSON.parse(raw)))}}catch(e){BADLOAD=true;try{localStorage.setItem("forma:corrupt",raw)}catch(x){}}
 var firstRun=!S.t&&!Object.keys(S.meals).length&&!S.wk.length;
 var cur=TODAY,tab="today",editing=null;
 
@@ -219,8 +251,9 @@ function vToday(){
     '<span class="muted small">Ціль</span><span class="num" style="font-size:16px">'+p.kcal+' ккал</span></div></div>'+
     bar("Білки",t.p,p.pro,"var(--pro)")+bar("Жири",t.f,p.fat,"var(--fat)")+bar("Вуглеводи",t.c,p.carb,"var(--carb)")+
     '<button class="btn pri" data-act="goadd">Додати їжу</button></div>';
+  h+=(window.waterCard?waterCard(TODAY):"");
   h+='<div class="card"><h2>Тренування</h2>';
-  if(w)h+='<div class="row between"><div><b>'+esc(w.n)+'</b><div class="muted small">'+w.ex.length+' вправ, '+setsCount(w)+' підходів, '+r0(dispW(vol(w)))+' '+wU()+' об’єм</div></div><button class="btn sm" data-act="openwk" data-id="'+w.id+'">Відкрити</button></div>';
+  if(w)h+='<div class="row between"><div><b>'+nm(w.n)+'</b><div class="muted small">'+w.ex.length+' вправ, '+setsCount(w)+' підходів, '+r0(dispW(vol(w)))+' '+wU()+' об’єм</div></div><button class="btn sm" data-act="openwk" data-id="'+w.id+'">Відкрити</button></div>';
   else h+='<div class="muted small">Сьогодні ще немає запису.</div><button class="btn pri" data-act="newwk">Почати тренування</button>';
   h+='</div><div class="card"><h2>Вага</h2><div class="row"><div class="grow"><input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="'+wU()+'" value="'+(S.wt[TODAY]?r1(dispW(S.wt[TODAY])):"")+'" aria-label="Вага сьогодні, '+wU()+'"></div><button class="btn" data-act="savew">Записати</button></div>'+
     '<div class="muted small">'+(lw?'Останній запис: '+r1(dispW(lw))+' '+wU():'Записів ще немає')+'</div></div>';
@@ -234,10 +267,11 @@ function vFood(){
     '<button class="ico" data-act="day" data-v="1" aria-label="Наступний день"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>→</button></div>'+
     '<div class="grid3 small"><div><span class="muted">Ккал</span><div class="num">'+r0(t.kcal)+'<span class="muted"> / '+p.kcal+'</span></div></div>'+
     '<div><span class="muted">Б / Ж / В</span><div class="num">'+r0(t.p)+' / '+r0(t.f)+' / '+r0(t.c)+'</div></div><div><span class="muted">Лишилось</span><div class="num">'+r0(p.kcal-t.kcal)+'</div></div></div></div>';
+  h+=(window.waterCard?waterCard(cur):"");
   MEALS.forEach(function(m){
     var it=dayMeals(cur).filter(function(x){return x.m===m[0]}),sum=it.reduce(function(a,x){return a+x.kcal},0);
     h+='<div class="card"><div class="row between"><h2>'+m[1]+'</h2><span class="muted small num">'+r0(sum)+' ккал</span></div>';
-    it.forEach(function(x){h+='<div class="item"><div class="t"><b>'+esc(x.n)+'</b><span class="muted small">'+fmtG(x.g)+' '+gU()+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">×</button></div>'});
+    it.forEach(function(x){h+='<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small">'+(window.mealAmt?mealAmt(x):fmtG(x.g)+' '+gU())+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">×</button></div>'});
     if(!it.length)h+='<div class="muted small">Порожньо</div>';
     h+='<button class="btn sm ghost" data-act="add" data-v="'+m[0]+'">+ Додати</button></div>';
   });
@@ -253,7 +287,7 @@ function openSheet(){
     scanBtn()+'<input id="fs" type="search" placeholder="Пошук продукту" autocomplete="off" aria-label="Пошук продукту"><div id="fl">'+foodList("")+'</div><button class="btn sm" data-act="custom">+ Свій продукт</button>';
   else if(sh.mode==="custom")h+='<div class="row between"><h2>Свій продукт</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
     '<label>Назва<input id="cn" type="text"></label><div class="muted small">Значення на 100 г</div><div class="grid2"><label>Ккал<input id="ck" type="number" inputmode="decimal"></label><label>Білки, г<input id="cp" type="number" inputmode="decimal"></label><label>Жири, г<input id="cf" type="number" inputmode="decimal"></label><label>Вуглеводи, г<input id="cc" type="number" inputmode="decimal"></label></div><button class="btn pri" data-act="savecustom">Зберегти і вибрати</button>';
-  else{var f=sh.food;h+='<div class="row between"><h2>'+esc(f[0])+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+  else{var f=sh.food;h+='<div class="row between"><h2>'+nm(f[0])+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
     '<label>Вага порції, '+gU()+'<input id="gr" type="number" inputmode="decimal" value="'+fmtG(100)+'"></label><div id="gp" class="card" style="background:var(--bg)"></div><button class="btn pri" data-act="addfood">Додати</button>'}
   h+='</div></div>';$("#layer").innerHTML=h;
   if(sh.mode==="grams")gramsPreview();
@@ -261,7 +295,7 @@ function openSheet(){
 function gramsPreview(){var g=gFrom(num($("#gr").value)),f=sh.food,k=g/100;
   $("#gp").innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+r0(f[1]*k)+' ккал</span><span class="muted small">Б '+r1(f[2]*k)+' · Ж '+r1(f[3]*k)+' · В '+r1(f[4]*k)+'</span></div>'}
 function closeSheet(){sh=null;$("#layer").innerHTML=""}
-function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function toast(m){document.querySelectorAll(".toast").forEach(function(o){o.remove()});var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
 </script>
 <script>
 /* ---------- Тренування ---------- */
@@ -272,15 +306,15 @@ function vWork(){
   var list=S.wk.slice().sort(function(a,b){return a.d<b.d?1:-1});
   if(!list.length)h+='<div class="card"><b>Журнал порожній</b><div class="muted small">Запишіть вправи, підходи, повтори й вагу. Тут з’явиться історія та об’єм.</div></div>';
   list.forEach(function(w){
-    h+='<button class="card" style="text-align:left;width:100%" data-act="openwk" data-id="'+w.id+'"><div class="row between"><b>'+esc(w.n)+'</b><span class="muted small">'+dshort(w.d)+'</span></div>'+
-      '<div class="muted small">'+w.ex.map(function(e){return esc(e.n)}).join(", ")+'</div><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></button>'});
+    h+='<button class="card" style="text-align:left;width:100%" data-act="openwk" data-id="'+w.id+'"><div class="row between"><b>'+nm(w.n)+'</b><span class="muted small">'+dshort(w.d)+'</span></div>'+
+      '<div class="muted small">'+w.ex.map(function(e){return nm(e.n)}).join(", ")+'</div><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></button>'});
   return h;
 }
 function vEdit(w){
   var h='<div class="top"><button class="btn sm ghost" data-act="back">← Назад</button><span class="muted small">'+dlabel(w.d)+'</span></div>'+
-    '<div class="card"><label>Назва<input id="wn" type="text" value="'+esc(w.n)+'"></label><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></div>';
+    '<div class="card"><label>Назва<input id="wn" type="text" value="'+esc(w.n)+'"></label><div class="row small"><span class="pill" id="pcnt">'+setsCount(w)+' підходів</span><span class="pill" id="pvol">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></div>';
   w.ex.forEach(function(e,ei){
-    h+='<div class="card"><div class="row between"><h2>'+esc(e.n)+'</h2><button class="ico" data-act="delex" data-e="'+ei+'" aria-label="Видалити вправу">×</button></div>'+
+    h+='<div class="card"><div class="row between"><h2>'+nm(e.n)+'</h2><button class="ico" data-act="delex" data-e="'+ei+'" aria-label="Видалити вправу">×</button></div>'+
       '<div class="setrow small muted"><span>#</span><span style="text-align:center">Повтори</span><span style="text-align:center">Вага, '+wU()+'</span><span></span></div>';
     e.sets.forEach(function(s,si){
       h+='<div class="setrow"><span class="muted num small">'+(si+1)+'</span>'+
@@ -326,6 +360,7 @@ function vProg(){
   var h='<div class="top"><h1>Прогрес</h1></div><div class="card"><div class="row between"><h2>Вага, '+wU()+'</h2><span class="num small">'+(wk.length>1?(diff>0?"+":"")+r1(diff)+' '+wU():'')+'</span></div>'+lineChart(wk)+'</div>';
   h+='<div class="card"><div class="row between"><h2>Калорії за 7 днів</h2><span class="muted small">пунктир — ціль</span></div>'+barChart(kc,lb,S.p.kcal,"var(--cal)")+
     '<div class="muted small">Середнє в дні із записами: <span class="num">'+r0(avg)+'</span> ккал</div></div>';
+  h+=(window.waterProg?waterProg():"");
   h+='<div class="card"><div class="row between"><h2>Об’єм тренувань, '+wU()+'</h2><span class="muted small">по тижнях</span></div>'+barChart(wks,wl,0,"var(--pro)")+'</div>';
   return h;
 }
@@ -343,28 +378,29 @@ function bodyFields(p){
 }
 function vMe(){
   var p=S.p,c=calcGoal(p);
-  var h='<div class="top"><h1>Цілі</h1></div>'+unitsCard()+'<div class="card"><h2>Про вас</h2><div class="seg" role="group" aria-label="Стать"><button data-act="sex" data-v="m" aria-pressed="'+(p.sex==="m")+'">Чоловік</button><button data-act="sex" data-v="f" aria-pressed="'+(p.sex==="f")+'">Жінка</button></div>'+
+  var h='<div class="top"><h1>Цілі</h1></div>'+(window.prefCard?prefCard():"")+unitsCard()+'<div class="card"><h2>Про вас</h2><div class="seg" role="group" aria-label="Стать"><button data-act="sex" data-v="m" aria-pressed="'+(p.sex==="m")+'">Чоловік</button><button data-act="sex" data-v="f" aria-pressed="'+(p.sex==="f")+'">Жінка</button></div>'+
     bodyFields(p)+
     '<label>Активність<select id="pact">'+ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===p.act?' selected':'')+'>'+a[1]+'</option>'}).join("")+'</select></label>'+
     '<label>Мета<select id="pg">'+Object.keys(GOALS).map(function(k){return '<option value="'+k+'"'+(k===p.goal?' selected':'')+'>'+GOALS[k][0]+'</option>'}).join("")+'</select></label>'+
-    '<div class="card" style="background:var(--bg)"><div class="muted small">Рекомендація (формула Міффліна — Сан-Жеора)</div><div class="num" style="font-size:20px">'+c.kcal+' ккал</div><div class="muted small">Б '+c.pro+' · Ж '+c.fat+' · В '+c.carb+' г · базовий обмін '+c.bmr+'</div></div>'+
+    '<div class="card" style="background:var(--bg)"><div id="rec">'+recHtml(c)+'</div></div>'+
     '<button class="btn pri" data-act="calc">Застосувати рекомендацію</button></div>';
   h+='<div class="card"><h2>Мої цілі на день</h2><div class="grid2"><label>Ккал<input id="gk" type="number" inputmode="numeric" value="'+p.kcal+'"></label><label>Білки, г<input id="gp2" type="number" inputmode="numeric" value="'+p.pro+'"></label><label>Жири, г<input id="gf" type="number" inputmode="numeric" value="'+p.fat+'"></label><label>Вуглеводи, г<input id="gc" type="number" inputmode="numeric" value="'+p.carb+'"></label></div><button class="btn" data-act="savegoal">Зберегти цілі</button></div>';
+  h+=(window.waterGoalCard?waterGoalCard():"");
   h+=scanCard()+bcCard();
-  h+='<div class="card"><h2>Дані</h2><div class="muted small">Записи зберігаються лише в цьому застосунку на телефоні. Якщо видалити застосунок, вони зникнуть, тому час від часу зберігайте копію.</div><div class="row wrap"><button class="btn sm" data-act="exportdata">Зберегти копію</button><label class="btn sm" for="imp">Відновити з копії</label></div><div class="row wrap"><button class="btn sm" data-act="demo">Показати приклад</button><button class="btn sm danger" data-act="clear">Видалити все</button></div></div>';
+  h+='<div class="card"><h2>Дані</h2><div class="muted small">Записи зберігаються лише в цьому застосунку на телефоні. Якщо видалити застосунок, вони зникнуть, тому час від часу зберігайте копію.</div><div class="row wrap"><button class="btn sm" data-act="exportdata">Зберегти копію</button><label class="btn sm" for="imp">Відновити з копії</label></div><div class="row wrap"><button class="btn sm" data-act="demo">Показати приклад</button><button class="btn sm danger" data-act="clear">Видалити все</button></div>'+((window.hasPrev&&hasPrev())?'<div class="row wrap"><button class="btn sm" data-act="restoreprev">Повернути попередні дані</button></div>':"")+'</div>';
   return h;
 }
 </script>
 <script>
 /* ---------- Дії ---------- */
-var armed=false;
+var armed=false,wkArm=null;
 function hasData(){return Object.keys(S.meals).length||S.wk.length||Object.keys(S.wt).length}
 function readProfile(){
   var p=S.p,g=function(i){var e=$("#"+i);return e?e.value:null};
-  if(g("pa"))p.age=num(g("pa"),p.age);
-  if(g("phf")!==null&&g("phi")!==null){var cm=(num(g("phf"))*12+num(g("phi")))*IN_CM;if(cm>0)p.h=cm}
-  else if(g("ph"))p.h=num(g("ph"),p.h);
-  if(g("pw"))p.w=imp()?kgFrom(num(g("pw"),dispW(p.w))):num(g("pw"),p.w);
+  if(g("pa"))p.age=clamp(num(g("pa"),p.age),10,100);
+  if(g("phf")!==null&&g("phi")!==null){var cm=(num(g("phf"))*12+num(g("phi")))*IN_CM;if(cm>0)p.h=clamp(cm,100,250)}
+  else if(g("ph"))p.h=clamp(num(g("ph"),p.h),100,250);
+  if(g("pw"))p.w=clamp(imp()?kgFrom(num(g("pw"),dispW(p.w))):num(g("pw"),p.w),20,400);
   if(g("pact"))p.act=num(g("pact"),p.act);if(g("pg"))p.goal=g("pg");
 }
 function lastSets(name){
@@ -382,7 +418,7 @@ function act(a,d,b,e){
   case "add":sh={meal:d.v,mode:"search"};openSheet();var f=$("#fs");if(f)f.focus();break;
   case "custom":sh.mode="custom";openSheet();break;
   case "savecustom":
-    var nm=$("#cn").value.trim(),k=num($("#ck").value);if(!nm||k<=0){toast("Вкажіть назву і калорії");break}
+    var nm=$("#cn").value.trim(),k=num($("#ck").value);if(!nm||$("#ck").value.trim()===""||k<0){toast("Вкажіть назву і калорії");break}
     S.custom=(S.custom||[]).concat([[nm,k,num($("#cp").value),num($("#cf").value),num($("#cc").value)]]);save();
     sh.food=S.custom[S.custom.length-1];sh.mode="grams";openSheet();break;
   case "pick":sh.food=allFoods()[+d.v];sh.mode="grams";openSheet();var gi=$("#gr");if(gi){gi.focus();gi.select()}break;
@@ -395,20 +431,20 @@ function act(a,d,b,e){
   case "newwk":w={id:uid(),d:TODAY,n:"Тренування "+dshort(TODAY),ex:[]};S.wk.push(w);editing=w.id;tab="work";save();render();window.scrollTo(0,0);break;
   case "openwk":editing=d.id;tab="work";render();window.scrollTo(0,0);break;
   case "back":editing=null;render();break;
-  case "delwk":S.wk=S.wk.filter(function(x){return x.id!==editing});editing=null;save();render();break;
+  case "delwk":var dw=wkById(editing);if(dw&&dw.ex.length&&wkArm!==editing){wkArm=editing;b.textContent="Натисніть ще раз, щоб видалити";setTimeout(function(){if(wkArm===editing){wkArm=null;if(b.isConnected)b.textContent="Видалити тренування"}},4000);break}wkArm=null;S.wk=S.wk.filter(function(x){return x.id!==editing});editing=null;save();render();break;
   case "pickex":addEx(EXS[+d.v]);break;
   case "ownex":var xi=$("#xn");addEx(xi.value.trim());break;
   case "addset":w=wkById(editing);var ss=w.ex[+d.e].sets,ls=ss[ss.length-1]||{r:10,w:0};ss.push({r:ls.r,w:ls.w});save();render();break;
   case "delset":w=wkById(editing);w.ex[+d.e].sets.splice(+d.s,1);save();render();break;
   case "delex":w=wkById(editing);w.ex.splice(+d.e,1);save();render();break;
-  case "savew":var v=num($("#wIn").value);if(v<=0){toast("Вкажіть вагу");break}S.wt[TODAY]=kgFrom(v);save();render();toast("Записано");break;
+  case "savew":var v=num($("#wIn").value);if(v<=0){toast("Вкажіть вагу");break}if(kgFrom(v)<20||kgFrom(v)>400){toast("Перевірте вагу: значення поза межами");break}S.wt[TODAY]=kgFrom(v);save();render();toast("Записано");break;
   case "units":readProfile();S.p.units=d.v==="imperial"?"imperial":"metric";save();render();break;
   case "sex":readProfile();S.p.sex=d.v;save();render();break;
   case "calc":readProfile();var c=calcGoal(S.p);S.p.kcal=c.kcal;S.p.pro=c.pro;S.p.fat=c.fat;S.p.carb=c.carb;save();render();toast("Цілі оновлено");break;
-  case "savegoal":var p=S.p,gv=function(i,o){return num($("#"+i).value,o)};p.kcal=gv("gk",p.kcal);p.pro=gv("gp2",p.pro);p.fat=gv("gf",p.fat);p.carb=gv("gc",p.carb);save();toast("Збережено");break;
+  case "savegoal":var p=S.p,gv=function(i,o){return num($("#"+i).value,o)};var nk=gv("gk",p.kcal),np=gv("gp2",p.pro),nf=gv("gf",p.fat),nc=gv("gc",p.carb);if(nk<500||nk>10000||np<0||np>1000||nf<0||nf>1000||nc<0||nc>2000){toast("Перевірте цілі: значення поза межами");break}p.kcal=nk;p.pro=np;p.fat=nf;p.carb=nc;save();toast("Збережено");break;
   case "demo":if(hasData()&&!S.demo){toast("Спершу видаліть свої записи");break}seedDemo();tab="today";render();window.scrollTo(0,0);break;
   case "clear":
-    if(S.demo||armed){S=freshKeep();armed=false;save();render();toast("Очищено")}
+    if((S.demo&&S.dsig===sig())||armed){if(!(S.demo&&S.dsig===sig()))savePrev();S=freshKeep();armed=false;save();render();toast("Очищено")}
     else{armed=true;toast("Натисніть ще раз, щоб видалити все");setTimeout(function(){armed=false},4000)}break;
   }
 }
@@ -418,12 +454,12 @@ document.addEventListener("input",function(e){
   if(t.id==="fs"){$("#fl").innerHTML=foodList(t.value)}
   else if(t.id==="gr"){gramsPreview()}
   else if(t.id==="wn"){var w=wkById(editing);if(w){w.n=t.value;save()}}
-  else if(t.dataset&&t.dataset.f){var w2=wkById(editing);if(w2){w2.ex[+t.dataset.e].sets[+t.dataset.s][t.dataset.f]=t.dataset.f==="w"?kgFrom(num(t.value)):num(t.value);save()}}
+  else if(t.dataset&&t.dataset.f){var w2=wkById(editing);if(w2){w2.ex[+t.dataset.e].sets[+t.dataset.s][t.dataset.f]=t.dataset.f==="w"?kgFrom(num(t.value)):num(t.value);save();updPills()}}
 });
 document.addEventListener("change",function(e){
   var t=e.target;
-  if(t.dataset&&t.dataset.f)render();
-  else if(["pa","ph","phf","phi","pw","pact","pg"].indexOf(t.id)>=0){readProfile();save();render()}
+  if(t.dataset&&t.dataset.f){updPills()}
+  else if(["pa","ph","phf","phi","pw","pact","pg"].indexOf(t.id)>=0){readProfile();save();updProfile()}
 });
 
 /* ---------- Приклад даних ---------- */
@@ -471,8 +507,8 @@ function scanPrompt(hint){
   return "На фото їжа. Визнач кожну окрему страву або продукт, оціни вагу порції в грамах і поживність на 100 г. "+
   "Враховуй олію, соуси та спосіб приготування, якщо їх видно. Розмір тарілки, виделки чи упаковки — орієнтир масштабу.\n"+
   "Опис від користувача (може бути порожнім): "+(hint||"немає")+"\n\n"+
-  'Відповідай лише JSON такого вигляду: {"items":[{"name":"Гречка варена","grams":200,"kcal100":110,"p100":4.2,"fat100":1.1,"c100":21}],"note":"одне коротке речення про припущення або невпевненість"}. '+
-  'Назви українською, не більше 8 позицій. Якщо на фото немає їжі, поверни {"items":[],"note":"пояснення"}.';
+  'Відповідай лише JSON такого вигляду: {"items":[{"name":"'+TR("Гречка варена")+'","grams":200,"kcal100":110,"p100":4.2,"fat100":1.1,"c100":21}],"note":"одне коротке речення про припущення або невпевненість"}. '+
+  'Назви й поле note пиши '+({uk:"українською",ru:"російською",en:"англійською"}[LANG]||"українською")+', не більше 8 позицій. Якщо на фото немає їжі, поверни {"items":[],"note":"пояснення"}.';
 }
 function pickJson(t){var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}}
 function scanCard(){
@@ -521,7 +557,7 @@ function renderScan(){
     if(sh.items&&!sh.items.length)h+='<div class="muted">Їжі на фото не знайдено.'+(sh.note?' '+esc(sh.note):'')+'</div>';
     if(sh.items&&sh.items.length){
       h+='<div>';sh.items.forEach(function(x,i){
-        h+='<div class="item"><div class="t"><b>'+esc(x.n)+'</b><span class="muted small"><span id="si'+i+'">'+r0(x.k*x.g/100)+'</span> ккал</span></div>'+
+        h+='<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small"><span id="si'+i+'">'+r0(x.k*x.g/100)+'</span> ккал</span></div>'+
           '<input class="gin" type="number" inputmode="decimal" data-sg="'+i+'" value="'+fmtG(x.g)+'" aria-label="Вага, '+gU()+': '+esc(x.n)+'"><span class="muted small">'+gU()+'</span>'+
           '<button class="ico" data-act="scandel" data-v="'+i+'" aria-label="Прибрати">×</button></div>'});
       h+='</div><div class="card" style="background:var(--bg)"><div class="row between" id="stot"></div></div>'+
@@ -590,7 +626,7 @@ SCAN.exportdata=async function(){
   if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
     try{
       var w=await P.Filesystem.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
-      await P.Share.share({title:"Копія Форми",url:w.uri,dialogTitle:"Зберегти копію"});
+      await P.Share.share({title:TR("Копія Форми"),url:w.uri,dialogTitle:TR("Зберегти копію")});
     }catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast("Не вдалося зберегти копію")}
     return;
   }
@@ -621,8 +657,7 @@ document.addEventListener("change",function(e){
     rd.onload=function(){
       try{
         var j=JSON.parse(rd.result);if(!j||typeof j!=="object"||!j.p||!j.meals||!Array.isArray(j.wk))throw 0;
-        try{localStorage.setItem("forma:prev",JSON.stringify(S))}catch(x){}
-        S=Object.assign(fresh(),j);save();render();toast("Дані відновлено");
+        SCAN.impask(j);
       }catch(x){toast("Це не файл копії «Форми»")}
     };
     rd.readAsText(g);
@@ -871,20 +906,20 @@ var BC=(function(){
 var BCR={run:0,req:0,timer:0,stream:null,votes:{},frame:0,cache:{},det:undefined,cv:null,cx:null,torch:false,t0:0,hinted:false};
 var BCI='<svg class="snap" viewBox="0 0 24 24"><path d="M3 5v14M6.5 5v14M10 5v14M13 5v14M16.5 5v14M21 5v14"/></svg>';
 var OFF_URL="https://world.openfoodfacts.org/api/v2/product/";
-var OFF_FIELDS="code,product_name,product_name_uk,product_name_en,generic_name,brands,quantity,serving_quantity,nutriments";
+var OFF_FIELDS="code,product_name,product_name_uk,product_name_ru,product_name_en,generic_name,brands,quantity,serving_quantity,nutriments";
 function scanBtn(){return '<div class="grid2"><button class="btn bigb" data-act="scan">'+CAM+'Фото страви</button><button class="btn bigb" data-act="bcopen">'+BCI+'Штрих-код</button></div>'}
 function mealName(){var m=MEALS.filter(function(x){return x[0]===sh.meal})[0];return m?m[1]:""}
 
 /* ---- список продуктів: «мої» (зі штрих-кодом) зверху, видалення, пошук за цифрами коду ---- */
 function foodRow(x){
   var f=x.f,arm=sh&&sh.del===x.i;
-  return '<div class="item frow"><button class="pickb" data-act="pick" data-v="'+x.i+'"><div class="t"><b>'+esc(f[0])+'</b><span class="muted small">'+(f[5]?BCI.replace('class="snap"','class="snap mini"')+' ':'')+'на 100 г: Б '+f[2]+' · Ж '+f[3]+' · В '+f[4]+'</span></div><span class="num small">'+f[1]+'</span></button>'+
+  return '<div class="item frow"><button class="pickb" data-act="pick" data-v="'+x.i+'"><div class="t"><b>'+nm(f[0])+'</b><span class="muted small">'+(f[5]?BCI.replace('class="snap"','class="snap mini"')+' ':'')+'на 100 г: Б '+f[2]+' · Ж '+f[3]+' · В '+f[4]+'</span></div><span class="num small">'+f[1]+'</span></button>'+
     (x.my?(arm?'<button class="btn sm danger" data-act="delmy" data-v="'+x.i+'">Видалити?</button>':'<button class="ico" data-act="delmy" data-v="'+x.i+'" aria-label="Видалити продукт">×</button>'):'')+'</div>';
 }
 function foodList(q){
   q=q.trim().toLowerCase();
   var all=allFoods().map(function(f,i){return {f:f,i:i,my:i>=FOODS.length}}),a=all,pre="";
-  if(q)a=all.filter(function(x){return x.f[0].toLowerCase().indexOf(q)>=0||(x.f[5]&&String(x.f[5]).indexOf(q)>=0)});
+  if(q)a=all.filter(function(x){return x.f[0].toLowerCase().indexOf(q)>=0||TR(x.f[0]).toLowerCase().indexOf(q)>=0||(x.f[5]&&String(x.f[5]).indexOf(q)>=0)});
   a=a.filter(function(x){return x.my}).reverse().concat(a.filter(function(x){return !x.my}));
   if(/^\d{8,14}$/.test(q)&&BC.norm(q))pre='<button class="btn sm" data-act="bclook" data-v="'+BC.norm(q)+'">Знайти в базі за штрих-кодом '+BC.norm(q)+'</button>';
   return pre+(a.slice(0,30).map(foodRow).join("")||'<div class="muted small">Нічого не знайдено. Додайте свій продукт нижче.</div>');
@@ -914,7 +949,7 @@ function bcParse(p,code){
   var k=bcPer100(nu,"energy-kcal",srv);
   if(k===null){var kj=bcPer100(nu,"energy",srv);if(kj!==null)k=kj/4.184}
   var ok=function(v,mx){return v!==null&&v>=0&&v<=mx?r1(v):null};
-  var n=String(p.product_name_uk||p.product_name||p.product_name_en||p.generic_name||"").trim(),br=String(p.brands||"").split(",")[0].trim();
+  var n=String((LANG!=="uk"&&p["product_name_"+LANG])||p.product_name_uk||p.product_name||p.product_name_en||p.generic_name||"").trim(),br=String(p.brands||"").split(",")[0].trim();
   if(br&&n.toLowerCase().indexOf(br.toLowerCase())<0)n=n?n+" — "+br:br;
   return {code:code,n:n.slice(0,80),k:ok(k,950),p:ok(bcPer100(nu,"proteins",srv),100),f:ok(bcPer100(nu,"fat",srv),100),c:ok(bcPer100(nu,"carbohydrates",srv),100),
     srv:(srv>=1&&srv<=1000)?Math.round(srv):0,pack:bcQty(p.quantity),src:"off"};
@@ -970,7 +1005,7 @@ function bcHead(t){return '<div class="row between"><h2>'+t+'</h2><button class=
 function bcFld(id,lb,v){return '<label>'+lb+'<input id="'+id+'" type="number" inputmode="decimal" step="any" value="'+(v===null||v===undefined?"":v)+'"></label>'}
 function bcFoundHtml(){
   var b=sh.b,P=b.P,h=bcHead("Штрих-код");
-  h+='<div><b>'+esc(P.n||"Без назви")+'</b><div class="muted small">'+esc(P.code)+' · додати до: '+esc(mealName())+'</div></div>';
+  h+='<div><b>'+nm(P.n||"Без назви")+'</b><div class="muted small">'+esc(P.code)+' · додати до: '+esc(mealName())+'</div></div>';
   if(b.note)h+='<div class="banner"><span>'+esc(b.note)+'</span></div>';
   var bs=b.basis||"100",wl=(b.edit&&bs!=="100")?"Скільки ви з’їли, ":"Вага, ";
   if(b.edit){
@@ -1233,6 +1268,895 @@ var _stopCtl0=stopCtl;stopCtl=function(){_stopCtl0();BCR.req++;bcStop()};
     var i=document.createElement("input");i.type="file";i.id=a[0];i.hidden=true;i.accept="image/*";
     if(a[1])i.setAttribute("capture","environment");document.body.appendChild(i);
   });
+})();
+</script>
+<script>
+/* ---------- Вода й напої ---------- */
+(function(){
+/* [назва, категорія, гідратація (1 = як вода), ккал, білки, жири, вуглеводи на 100 мл, типова порція, мл] */
+var DR=[["Вода питна","w",1,0,0,0,0,250],["Вода газована","w",1,0,0,0,0,250],["Мінеральна вода","w",1,0,0,0,0,250],["Мінеральна вода газована","w",1,0,0,0,0,250],["Лікувальна мінеральна вода","w",1,0,0,0,0,200],["Кип’ячена вода","w",1,0,0,0,0,250],["Тепла вода з лимоном","w",1,2,0,0,0.6,250],["Вода з огірком і м’ятою","w",1,0,0,0,0,300],["Вода з медом","w",1,8,0,0,2.1,250],["Вода з імбиром","w",1,2,0,0,0.5,250],["Вода з насінням чіа","w",1,5,0.2,0.3,0.4,300],["Вода зі смаком (без цукру)","w",1,2,0,0,0.3,500],["Вода зі смаком (з цукром)","w",1,20,0,0,5,500],["Чай чорний без цукру","t",1,1,0,0,0.2,250],["Чай чорний з цукром","t",1,10,0,0,2.5,250],["Чай чорний з молоком","t",1,12,0.6,0.6,1.2,250],["Чай чорний з лимоном","t",1,2,0,0,0.5,250],["Чай зелений","t",1,1,0,0,0.2,250],["Чай трав’яний","t",1,0,0,0,0,250],["Чай ромашковий","t",1,0,0,0,0,250],["Чай м’ятний","t",1,0,0,0,0,250],["Каркаде","t",1,1,0,0,0.2,250],["Чай імбирний з лимоном і медом","t",1,15,0,0,3.8,250],["Чай масала","t",1,50,1.5,1.5,7,200],["Холодний чай (без цукру)","t",1,1,0,0,0.2,330],["Холодний чай (з цукром)","t",1,30,0,0,7.5,330],["Матча","t",1,1,0,0,0.2,250],["Матча-лате","t",1,40,1.8,1.8,4.2,300],["Бабл-ті","t",1,70,0.8,1.5,14,500],["Какао на молоці","t",1.1,75,3.2,3,9.5,250],["Гарячий шоколад","t",1.1,95,3.5,3.8,12,250],["Цикорій","t",1,3,0,0,0.7,250],["Еспресо","t",0.9,2,0.1,0.2,0,30],["Допіо (подвійне еспресо)","t",0.9,2,0.1,0.2,0,60],["Американо","t",0.95,1,0,0,0.2,200],["Кава чорна (фільтр)","t",0.95,1,0,0,0.2,250],["Кава з цукром","t",0.95,10,0,0,2.5,200],["Кава з молоком","t",1,20,1,1,2,200],["Капучино","t",1,40,2,2,3.5,200],["Лате","t",1,45,2.3,2.2,4.2,300],["Флет вайт","t",1,48,2.5,2.6,3.8,180],["Раф","t",1,80,2.5,5,6.5,300],["Мокко","t",1,75,2.5,3,9,300],["Кава 3 в 1 (пакетик)","t",1,53,0.6,2,8.2,150],["Холодна кава (айс-лате)","t",1,35,1.7,1.7,3.8,350],["Фраппе","t",1,60,1.2,1.5,10.5,300],["Кава без кофеїну","t",1,1,0,0,0.2,250],["Молоко 0,5%","m",1.4,35,3.4,0.5,4.9,200],["Молоко 1,5%","m",1.35,45,3,1.5,4.8,200],["Молоко 2,5%","m",1.3,52,2.8,2.5,4.7,200],["Молоко 3,2%","m",1.3,60,2.9,3.2,4.7,200],["Козяче молоко","m",1.3,69,3.6,4.1,4.5,200],["Кефір 1%","m",1.2,40,3,1,4,250],["Кефір 2,5%","m",1.2,53,2.9,2.5,4,250],["Ряжанка 4%","m",1.2,67,2.9,4,4.2,250],["Простокваша 2,5%","m",1.2,53,2.9,2.5,4,250],["Варенець","m",1.2,58,3,3.2,4.1,250],["Айран","m",1.2,30,1.6,1.7,1.9,250],["Питний йогурт","m",1.15,60,3,2,8,250],["Молочна сироватка","m",1.2,27,0.8,0.2,5,250],["Молочний коктейль","m",1.2,85,3,3,11.5,300],["Лассі солодка","m",1.2,75,2.7,2.5,10.8,250],["Вівсяне молоко","m",1,45,1,1.5,7,200],["Мигдальне молоко (без цукру)","m",1,15,0.5,1.1,0.3,200],["Соєве молоко","m",1,40,3.3,1.8,2.4,200],["Рисове молоко","m",1,50,0.3,1,9.5,200],["Кокосове молоко (напій)","m",1,20,0.2,1.8,0.8,200],["Протеїновий коктейль на воді","m",1,38,7.8,0.7,1.5,300],["Протеїновий коктейль на молоці","m",1.2,82,9.5,2.6,5,350],["Апельсиновий сік","j",1.3,45,0.7,0.2,10,200],["Свіжовичавлений сік (фреш)","j",1.2,45,0.6,0.2,10,250],["Яблучний сік","j",1.1,46,0.1,0.1,11,200],["Виноградний сік","j",1.1,61,0.3,0.1,15,200],["Томатний сік","j",1.1,17,0.8,0.1,3.5,200],["Мультифруктовий сік","j",1.1,48,0.3,0.1,11.5,200],["Грейпфрутовий сік","j",1.1,39,0.5,0.1,9,200],["Ананасовий сік","j",1.1,53,0.3,0.1,13,200],["Гранатовий сік","j",1.1,54,0.2,0.3,13,200],["Вишневий сік","j",1.1,50,0.5,0.1,12,200],["Морквяний сік","j",1.1,40,0.9,0.2,9,200],["Березовий сік","j",1,20,0,0,5,250],["Фруктовий нектар","j",1,48,0.3,0.1,12,200],["Смузі фруктовий","j",1,55,0.7,0.3,12.5,300],["Смузі зелений","j",1,40,1,0.4,8.5,300],["Смузі з йогуртом","j",1.1,65,2.5,1.5,11,300],["Компот (з цукром)","j",1,40,0.1,0,10,250],["Компот (без цукру)","j",1,15,0.1,0,3.7,250],["Узвар","j",1,45,0.3,0,11,250],["Морс ягідний","j",1,40,0.1,0,10,250],["Кисіль","j",0.95,60,0.1,0,15,250],["Лимонад домашній","j",1,35,0.1,0,9,300],["Квас","j",1,27,0.2,0,5.5,300],["Кокосова вода","j",1.05,19,0.7,0.2,3.7,330],["Сік алое","j",1,25,0,0,6,250],["Кола","s",1,42,0,0,10.6,330],["Кола без цукру","s",1,0,0,0,0,330],["Газований лимонад","s",1,40,0,0,10,330],["Апельсиновий газований напій","s",1,45,0,0,11,330],["Дюшес (грушевий лимонад)","s",1,42,0,0,10.5,330],["Тонік","s",1,34,0,0,8.5,200],["Імбирний ель","s",1,34,0,0,8.5,330],["Газований напій без цукру","s",1,1,0,0,0.1,330],["Енергетик","s",0.9,45,0,0,11,250],["Енергетик без цукру","s",0.9,3,0,0,0.4,250],["Комбуча","s",1,15,0,0,3.5,330],["Сироп, розведений водою","s",1,30,0,0,7.5,250],["Мінеральна вода з соком","s",1,20,0.1,0,4.8,300],["Ізотонік (спортивний напій)","i",1.05,25,0,0,6,500],["Регідратаційний розчин (сольовий)","i",1.5,5,0,0,1.3,250],["Напій з електролітами (без цукру)","i",1.05,2,0,0,0.3,500],["Шипуча таблетка з електролітами","i",1.05,2,0,0,0.3,500],["Домашній ізотонік (вода, мед, сіль, лимон)","i",1.05,10,0,0,2.5,500],["Передтренувальний напій","i",0.95,5,0.5,0,0.7,300],["Напій з амінокислотами (BCAA)","i",1,4,1,0,0,500],["Гейнер на воді","i",1,112,8,1.5,16.5,400],["Пиво безалкогольне","a",1,25,0.3,0,5.5,330],["Пиво легке (до 3,5%)","a",0.9,30,0.3,0,2.5,330],["Пиво світле (4–5%)","a",0.85,43,0.4,0,3.6,500],["Пиво темне (4–5%)","a",0.85,48,0.5,0,4.5,500],["Пиво міцне (7–9%)","a",0.6,66,0.5,0,5.5,330],["Пиво з лимонадом (шенді)","a",0.9,35,0.2,0,5.5,330],["Сидр","a",0.85,45,0,0,5,330],["Вино біле сухе","a",0.4,82,0.1,0,2.6,150],["Вино червоне сухе","a",0.4,85,0.1,0,2.6,150],["Вино солодке","a",0.3,120,0.2,0,12,100],["Ігристе вино (брют)","a",0.4,80,0.2,0,2,150],["Глінтвейн","a",0.4,90,0.1,0,10,200],["Горілка","a",0,231,0,0,0,40],["Віскі","a",0,250,0,0,0,40],["Коньяк","a",0,240,0,0,0,40],["Ром","a",0,231,0,0,0,40],["Джин","a",0,263,0,0,0,40],["Текіла","a",0,231,0,0,0,40],["Лікер","a",0.1,300,0,0,35,40],["Мохіто","a",0.5,80,0,0,9,250],["Джин-тонік","a",0.6,70,0,0,5,250],["Апероль-шприц","a",0.5,75,0,0,8,200],["Віскі з колою","a",0.4,75,0,0,7.5,250],["Курячий бульйон","o",1,10,1.5,0.5,0.2,250],["Овочевий бульйон","o",1,6,0.3,0.2,1,250],["Відвар шипшини","o",1,10,0.1,0,2.5,250],["Розсіл огірковий","o",1,10,0.3,0.1,1.8,100]];
+var OZV=29.5735;
+var CATS=[["all","Усі"],["w","Вода"],["t","Чай і кава"],["m","Молочні й рослинні"],["j","Соки й компоти"],["s","Газовані"],["i","Спорт"],["a","Алкоголь"],["o","Інше"],["u","Мої напої"]];
+var DROP='<svg class="snap dropi" viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>';
+var showAll=false;
+
+/* ---- обсяг: у пам’яті мл, на екрані мл або fl oz ---- */
+function dV(ml){return imp()?ml/OZV:ml}
+function vF(v){return imp()?v*OZV:v}
+function vU(){return imp()?"fl oz":"мл"}
+function fV(ml){return String(r0(dV(ml)))}
+function fV1(ml){return imp()?String(r1(dV(ml))):String(r0(ml))}
+function pc(h){return r0(h*100)+"%"}
+
+/* ---- дані ---- */
+function wl(d){S.water=S.water||{};return S.water[d]||[]}
+function eff(e){return e.ml*e.h}
+function dayEff(d){return wl(d).reduce(function(a,e){return a+eff(e)},0)}
+function dayRaw(d){return wl(d).reduce(function(a,e){return a+e.ml},0)}
+function calcWater(p){return clamp(Math.round(p.w*33/50)*50,1500,4000)}
+function wgoal(){return S.p.water>0?S.p.water:calcWater(S.p)}
+function allDr(){return DR.concat((S.mydr||[]).map(function(x){return [x[0],"u",x[1],x[2],x[3],x[4],x[5],x[6]]}))}
+function drByName(n){var a=DR.filter(function(x){return x[0]===n});return a[0]}
+function putDrink(d,dr,ml,withKcal){
+  S.water=S.water||{};
+  var id=uid(),k=ml/100,e={id:id,n:dr[0],ml:ml,h:dr[2],kc:dr[3]*k};
+  (S.water[d]=S.water[d]||[]).push(e);
+  if(withKcal&&dr[3]>0){
+    (S.meals[d]=S.meals[d]||[]).push({id:uid(),m:"s",u:"ml",n:dr[0],g:ml,kcal:dr[3]*k,p:dr[4]*k,f:dr[5]*k,c:dr[6]*k,w:id});
+  }
+  return e;
+}
+
+/* ---- картка на «Сьогодні» і «Їжа» ---- */
+function quick(){return imp()?[8,12,16]:[200,300,500]}
+window.waterCard=function(d){
+  var eV=dayEff(d),rV=dayRaw(d),g=wgoal(),f=g>0?Math.min(1,eV/g):0,list=wl(d).slice().reverse();
+  var h='<div class="card"><div class="row between"><h2>'+DROP+'Вода й напої</h2><span class="muted small num">'+r0(g>0?eV/g*100:0)+'%</span></div>'+
+    '<div class="row between" style="align-items:baseline"><div><span class="num" style="font-size:22px">'+fV(eV)+'</span><span class="muted"> / '+fV(g)+' '+vU()+'</span></div>'+
+    (eV>=g&&g>0?'<span class="pill">Ціль досягнуто</span>':'<span class="muted small">Лишилось '+fV(Math.max(0,g-eV))+' '+vU()+'</span>')+'</div>'+
+    '<div class="bar"><i style="width:'+(f*100)+'%;background:var(--water)"></i></div>';
+  if(rV>0&&Math.abs(rV-eV)>=1)h+='<div class="muted small">Випито: '+fV(rV)+' '+vU()+'. Зараховано з урахуванням гідратації: '+fV(eV)+' '+vU()+'.</div>';
+  h+='<div class="row wrap">'+quick().map(function(q){var ml=imp()?q*OZV:q;return '<button class="btn sm" data-act="drquick" data-d="'+d+'" data-v="'+ml+'">+'+q+' '+vU()+'</button>'}).join("")+
+    '<button class="btn sm pri" data-act="drother" data-d="'+d+'">Інший напій</button></div>';
+  var shown=showAll?list:list.slice(0,3);
+  shown.forEach(function(e){
+    h+='<div class="item"><div class="t"><b>'+nm(e.n)+'</b><span class="muted small">'+fV1(e.ml)+' '+vU()+' · гідратація '+pc(e.h)+(e.kc>0?' · '+r0(e.kc)+' ккал':'')+'</span></div>'+
+      '<button class="ico" data-act="drdel" data-d="'+d+'" data-id="'+e.id+'" aria-label="Видалити напій">×</button></div>'});
+  if(list.length>3)h+='<button class="btn sm ghost" data-act="drall">'+(showAll?'Сховати':'Усі записи ('+list.length+')')+'</button>';
+  if(!list.length)h+='<div class="muted small">Записів ще немає.</div>';
+  return h+'</div>';
+};
+
+/* ---- ціль у «Цілі» ---- */
+window.waterGoalCard=function(){
+  var rec=calcWater(S.p);
+  return '<div class="card"><h2>'+DROP+'Вода</h2><div class="muted small">Рекомендація: <span class="num" id="wrec">'+fV(rec)+'</span> '+vU()+' на день</div><div class="muted small">Це приблизно 33 мл на кг ваги. Не враховує спеку, тренування й вагітність, тож за потреби змініть ціль.</div>'+
+    '<label>Денна ціль, '+vU()+'<input id="wg" type="number" inputmode="numeric" value="'+fV(wgoal())+'"></label>'+
+    '<div class="row wrap"><button class="btn" data-act="drsavegoal">Зберегти</button><button class="btn" data-act="drcalc">Застосувати рекомендацію</button></div></div>';
+};
+
+/* ---- графік у «Прогрес» ---- */
+window.waterProg=function(){
+  var days=[],i;for(i=6;i>=0;i--)days.push(addDays(TODAY,-i));
+  var v=days.map(function(d){return dV(dayEff(d))}),lb=days.map(function(d){return parse(d).getDate()});
+  var on=v.filter(function(x){return x>0}),avg=on.length?on.reduce(function(a,b){return a+b},0)/on.length:0;
+  return '<div class="card"><div class="row between"><h2>Вода за 7 днів, '+vU()+'</h2><span class="muted small">пунктир — ціль</span></div>'+barChart(v,lb,dV(wgoal()),"var(--water)")+
+    '<div class="muted small">Середнє в дні із записами: <span class="num">'+r0(avg)+'</span> '+vU()+'</div></div>';
+};
+
+/* ---- аркуш напоїв ---- */
+function shell(inner){
+  var still=document.querySelector("#layer .sheet")?" still":"";
+  $("#layer").innerHTML='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+still+'" role="dialog" aria-modal="true">'+inner+'</div></div>';
+}
+function dayName(d){return d===TODAY?"Сьогодні":dlabel(d)}
+function drRow(x){
+  var r=x.r,arm=sh&&sh.del===x.i;
+  return '<div class="item frow"><button class="pickb" data-act="drpick" data-v="'+x.i+'"><div class="t"><b>'+nm(r[0])+'</b><span class="muted small">гідратація '+pc(r[2])+' · '+r[3]+' ккал / 100 мл</span></div></button>'+
+    (r[1]==="u"?(arm?'<button class="btn sm danger" data-act="drdelmy" data-v="'+x.i+'">Видалити?</button>':'<button class="ico" data-act="drdelmy" data-v="'+x.i+'" aria-label="Видалити напій">×</button>'):'')+'</div>';
+}
+function drList(){
+  var q=(sh.q||"").trim().toLowerCase(),c=sh.cat||"all",all=allDr().map(function(r,i){return {r:r,i:i}});
+  if(c!=="all")all=all.filter(function(x){return x.r[1]===c});
+  if(q)all=all.filter(function(x){return x.r[0].toLowerCase().indexOf(q)>=0||TR(x.r[0]).toLowerCase().indexOf(q)>=0});
+  var my=all.filter(function(x){return x.r[1]==="u"}).reverse(),rest=all.filter(function(x){return x.r[1]!=="u"});
+  var a=my.concat(rest);
+  return (c==="a"?'<div class="muted small">Алкоголь зневоднює: тут він зараховується лише частково або зовсім не зараховується.</div>':'')+
+    (a.map(drRow).join("")||'<div class="muted small">Нічого не знайдено. Додайте свій напій нижче.</div>');
+}
+function drChips(){
+  return CATS.map(function(c){return '<button class="btn sm" data-act="drcat" data-v="'+c[0]+'" aria-pressed="'+((sh.cat||"all")===c[0])+'">'+c[1]+'</button>'}).join("");
+}
+function renderList(){
+  shell('<div class="row between"><h2>Напій · '+dayName(sh.d)+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    '<input id="drs" type="search" placeholder="Пошук напою" autocomplete="off" aria-label="Пошук напою" value="'+esc(sh.q||"")+'">'+
+    '<div class="row wrap" id="drc">'+drChips()+'</div><div id="drl" class="dlist">'+drList()+'</div><button class="btn sm" data-act="drcustom">+ Свій напій</button>');
+}
+function refreshList(){var l=$("#drl"),c=$("#drc");if(l)l.innerHTML=drList();if(c)c.innerHTML=drChips()}
+function presets(r){
+  var base=imp()?[4,8,12,16,24].map(function(o){return Math.round(o*OZV)}):[100,200,250,330,500];
+  var a=base.slice();if(!a.some(function(x){return Math.abs(x-r[7])/r[7]<0.08}))a.push(r[7]);
+  return a.sort(function(x,y){return x-y});
+}
+function renderPortion(){
+  var r=sh.r,low=r[2]<0.5;
+  shell('<div class="row between"><h2>'+nm(r[0])+'</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    '<div class="muted small">'+dayName(sh.d)+' · гідратація <b>'+pc(r[2])+'</b> · '+r[3]+' ккал / 100 мл</div>'+
+    '<label>Об’єм, '+vU()+'<input id="drv" type="number" inputmode="decimal" value="'+fV1(sh.ml)+'"></label>'+
+    '<div class="row wrap" id="drp">'+presets(r).map(function(m){return '<button class="btn sm" data-act="drset" data-v="'+m+'">'+fV(m)+' '+vU()+'</button>'}).join("")+'</div>'+
+    '<div id="drprev" class="card" style="background:var(--bg)"></div>'+
+    (low?'<div class="muted small">'+(r[2]<=0?'Цей напій не зараховується до цілі: міцний алкоголь виводить із організму більше води, ніж дає.':'Цей напій лише частково поповнює запас води.')+'</div>':'')+
+    (r[3]>0?'<label class="chk"><input id="drk" type="checkbox"'+(sh.kc!==false?' checked':'')+'><span>Додати калорії до щоденника їжі (Перекуси)</span></label>':'')+
+    '<button class="btn pri" data-act="dradd">Додати</button><button class="btn sm ghost" data-act="drback">← До списку</button>');
+  preview();
+}
+function preview(){
+  var r=sh.r,ml=vF(num(($("#drv")||{}).value)),k=ml/100,p=$("#drprev");if(!p)return;
+  p.innerHTML='<div class="row between"><span class="num" style="font-size:20px">'+fV(ml*r[2])+' '+vU()+'</span><span class="muted small">зараховується як вода</span></div>'+
+    (r[3]>0?'<div class="muted small">'+r0(r[3]*k)+' ккал · Б '+r1(r[4]*k)+' · Ж '+r1(r[5]*k)+' · В '+r1(r[6]*k)+'</div>':'');
+}
+function renderCustom(){
+  shell('<div class="row between"><h2>Свій напій</h2><button class="ico" data-act="closesheet" aria-label="Закрити">×</button></div>'+
+    '<label>Назва<input id="dcn" type="text"></label>'+
+    '<div class="grid2"><label>Гідратація, %<input id="dch" type="number" inputmode="numeric" value="100"></label><label>Типова порція, '+vU()+'<input id="dcs" type="number" inputmode="decimal" value="'+fV(250)+'"></label></div>'+
+    '<div class="muted small">Гідратація: 100% означає «як вода». Для молока близько 130%, для міцного алкоголю 0%.</div>'+
+    '<div class="muted small">Значення на 100 мл</div><div class="grid2"><label>Ккал<input id="dck" type="number" inputmode="decimal" value="0"></label><label>Білки, г<input id="dcp" type="number" inputmode="decimal" value="0"></label><label>Жири, г<input id="dcf" type="number" inputmode="decimal" value="0"></label><label>Вуглеводи, г<input id="dcc" type="number" inputmode="decimal" value="0"></label></div>'+
+    '<button class="btn pri" data-act="drsavecustom">Зберегти і вибрати</button><button class="btn sm ghost" data-act="drback">← До списку</button>');
+}
+
+/* ---- дії ---- */
+SCAN.drquick=function(d){var dr=drByName("Вода питна");putDrink(d.d,dr,+d.v,false);save();render();toast("Додано")};
+SCAN.drother=function(d){sh={mode:"wl",d:d.d,cat:"all",q:"",del:-1};renderList();var f=$("#drs");if(f)f.focus()};
+SCAN.drcat=function(d){sh.cat=d.v;sh.del=-1;refreshList()};
+SCAN.drback=function(){sh.mode="wl";sh.del=-1;renderList()};
+SCAN.drpick=function(d){var r=allDr()[+d.v];if(!r)return;sh.mode="wp";sh.r=r;sh.ml=r[7];sh.kc=true;renderPortion();var v=$("#drv");if(v){v.focus();v.select()}};
+SCAN.drset=function(d){var v=$("#drv");if(v){v.value=fV1(+d.v);preview()}};
+SCAN.dradd=function(){
+  var ml=vF(num($("#drv").value));
+  if(ml<=0){toast("Вкажіть об’єм");return}
+  if(ml>5000){toast("Об’єм завеликий");return}
+  var k=$("#drk"),day=sh.d;putDrink(day,sh.r,ml,k?k.checked:false);save();closeSheet();render();toast("Додано");
+};
+SCAN.drdel=function(d){
+  var id=d.id;S.water[d.d]=wl(d.d).filter(function(e){return e.id!==id});if(!S.water[d.d].length)delete S.water[d.d];
+  S.meals[d.d]=(S.meals[d.d]||[]).filter(function(m){return m.w!==id});save();render();
+};
+SCAN.drall=function(){showAll=!showAll;render()};
+SCAN.drcustom=function(){sh.mode="wc";renderCustom();var f=$("#dcn");if(f)f.focus()};
+SCAN.drsavecustom=function(){
+  var nm=$("#dcn").value.trim();if(!nm){toast("Вкажіть назву");return}
+  var h=clamp(num($("#dch").value,100),0,200)/100,s=vF(num($("#dcs").value,250));if(s<=0)s=250;
+  var row=[nm,h,Math.max(0,num($("#dck").value)),Math.max(0,num($("#dcp").value)),Math.max(0,num($("#dcf").value)),Math.max(0,num($("#dcc").value)),Math.round(s)];
+  S.mydr=(S.mydr||[]).concat([row]);save();
+  var all=allDr();sh.r=all[all.length-1];sh.ml=sh.r[7];sh.kc=true;sh.mode="wp";renderPortion();
+};
+SCAN.drdelmy=function(d){
+  var i=+d.v,n=DR.length;if(!(i>=n))return;
+  if(sh.del===i){S.mydr.splice(i-n,1);sh.del=-1;save();toast("Напій видалено")}else sh.del=i;
+  refreshList();
+};
+SCAN.drsavegoal=function(){
+  var raw=num($("#wg").value);
+  if(String(r0(raw))===fV(wgoal())){S.p.water=Math.round(wgoal());save();render();toast("Збережено");return}
+  var v=vF(raw);if(v<500||v>8000){toast("Ціль має бути від 0,5 до 8 літрів");return}
+  S.p.water=Math.round(v);save();render();toast("Збережено");
+};
+SCAN.drcalc=function(){readProfile();delete S.p.water;save();render();toast("Цілі оновлено")};
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(!sh)return;
+  if(t.id==="drs"&&sh.mode==="wl"){sh.q=t.value;sh.del=-1;var l=$("#drl");if(l)l.innerHTML=drList()}
+  else if(t.id==="drv"&&sh.mode==="wp")preview();
+});
+document.addEventListener("change",function(e){if(e.target.id==="drk"&&sh)sh.kc=e.target.checked});
+
+window.mealAmt=function(x){return x.u==="ml"?fV1(x.g)+" "+vU():fmtG(x.g)+" "+gU()};
+window.waterRecUpd=function(){var e=$("#wrec");if(e)e.textContent=fV(calcWater(S.p))};
+
+/* ---- приклад даних: вода за тиждень ---- */
+var _sd=seedDemo;
+seedDemo=function(){
+  _sd();
+  var D=function(n){return drByName(n)};
+  S.water={};
+  for(var j=6;j>=0;j--){
+    var dd=addDays(TODAY,-j),m=j%4,w=D("Вода питна");
+    putDrink(dd,D("Кава з молоком"),200,false);
+    putDrink(dd,D("Чай чорний без цукру"),250,false);
+    for(var q=0;q<5+(m%3);q++)putDrink(dd,w,250,false);
+    if(m===1)putDrink(dd,D("Апельсиновий сік"),200,false);
+    if(m===2)putDrink(dd,D("Кефір 2,5%"),250,false);
+  }
+  S.water[TODAY]=S.water[TODAY].slice(0,5);
+  save();
+};
+var _hd=hasData;
+hasData=function(){return _hd()||Object.keys(S.water||{}).length>0};
+render();
+})();
+</script>
+<script>
+/* ---------- Виправлення: дата, поля, підтвердження, відновлення ---------- */
+function sig(){var s=JSON.stringify([S.meals,S.wk,S.wt,S.water,S.custom,S.mydr]),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h}
+function hasPrev(){try{return !!localStorage.getItem("forma:prev")}catch(e){return false}}
+function savePrev(){try{localStorage.setItem("forma:prev",JSON.stringify(S))}catch(e){}}
+function fxShell(inner){
+  var still=document.querySelector("#layer .sheet")?" still":"";
+  $("#layer").innerHTML='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+still+'" role="dialog" aria-modal="true">'+inner+'</div></div>';
+}
+function cnt(o){return [Object.keys(o.meals).length,o.wk.length,Object.keys(o.wt).length]}
+function renderImp(){
+  var a=cnt(S),b=cnt(sh.j);
+  fxShell('<h2>Замінити дані з копії?</h2><div class="muted small">Поточні дані буде замінено. Перед цим вони збережуться, і їх можна повернути кнопкою «Повернути попередні дані» в розділі «Дані».</div>'+
+    '<div class="grid3 small"><div></div><div class="muted">Зараз</div><div class="muted">У копії</div>'+
+    [["Їжа, днів",0],["Тренувань",1],["Записів ваги",2]].map(function(r){return '<div>'+r[0]+'</div><div class="num">'+a[r[1]]+'</div><div class="num">'+b[r[1]]+'</div>'}).join("")+'</div>'+
+    '<button class="btn pri" data-act="impyes">Замінити</button><button class="btn" data-act="closesheet">Скасувати</button>');
+}
+SCAN.impask=function(j){sh={mode:"imp",j:norm(Object.assign(fresh(),j))};renderImp()};
+SCAN.impyes=function(){if(!sh||sh.mode!=="imp")return;var n=sh.j;savePrev();S=n;S.t=Date.now();save();closeSheet();render();toast("Дані відновлено")};
+SCAN.restoreprev=function(){
+  var raw=null,o=null;try{raw=localStorage.getItem("forma:prev");o=raw&&JSON.parse(raw)}catch(e){}
+  if(!o||typeof o!=="object"){toast("Немає попередніх даних");return}
+  savePrev();S=norm(Object.assign(fresh(),o));save();render();toast("Попередні дані повернено");
+};
+function updPills(){
+  var w=wkById(editing);if(!w)return;
+  var a=$("#pcnt"),b=$("#pvol");
+  if(a)a.textContent=setsCount(w)+" підходів";
+  if(b)b.textContent=r0(dispW(vol(w)))+" "+wU()+" об’єм";
+}
+function updProfile(){
+  var p=S.p,e=$("#rec");if(e)e.innerHTML=recHtml(calcGoal(p));
+  var put=function(id,v){var i=$("#"+id);if(i&&document.activeElement!==i)i.value=v};
+  put("pa",p.age);put("ph",r0(p.h));put("pw",r1(dispW(p.w)));
+  if($("#phf")){var ti=Math.round(p.h/IN_CM);put("phf",Math.floor(ti/12));put("phi",ti%12)}
+  if(window.waterRecUpd)waterRecUpd();
+}
+function refreshDay(){
+  var n=iso(new Date());if(n===TODAY)return;
+  var w=cur===TODAY;TODAY=n;if(w)cur=n;render();
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshDay()});
+window.addEventListener("focus",refreshDay);
+window.addEventListener("pageshow",refreshDay);
+setInterval(refreshDay,30000);
+(function(){var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(A&&A.addListener){A.addListener("resume",refreshDay);A.addListener("appStateChange",function(s){if(s&&s.isActive)refreshDay()})}})();
+var _sd3=seedDemo;
+seedDemo=function(){_sd3();S.dsig=sig();save()};
+if(typeof BADLOAD!=="undefined"&&BADLOAD)setTimeout(function(){toast("Не вдалося прочитати збережені дані. Їх копію збережено окремо.")},700);
+</script>
+<script>
+/* ---------- Мова й тема ---------- */
+(function(){
+var D=[
+["Куряче філе","Куриное филе","Chicken fillet"],
+["Яйце куряче","Яйцо куриное","Chicken egg"],
+["Гречка варена","Гречка варёная","Buckwheat, cooked"],
+["Рис варений","Рис варёный","Rice, cooked"],
+["Вівсяні пластівці (сухі)","Овсяные хлопья (сухие)","Rolled oats (dry)"],
+["Картопля варена","Картофель варёный","Potato, boiled"],
+["Макарони варені","Макароны варёные","Pasta, cooked"],
+["Хліб житній","Хлеб ржаной","Rye bread"],
+["Хліб пшеничний","Хлеб пшеничный","Wheat bread"],
+["Сир кисломолочний 5%","Творог 5%","Cottage cheese 5%"],
+["Сир кисломолочний 0%","Творог 0%","Cottage cheese 0%"],
+["Йогурт грецький 2%","Йогурт греческий 2%","Greek yogurt 2%"],
+["Молоко 2,5%","Молоко 2,5%","Milk 2.5%"],
+["Кефір 2,5%","Кефир 2,5%","Kefir 2.5%"],
+["Сир твердий","Сыр твёрдый","Hard cheese"],
+["Сир фета","Сыр фета","Feta cheese"],
+["Яблуко","Яблоко","Apple"],
+["Банан","Банан","Banana"],
+["Апельсин","Апельсин","Orange"],
+["Огірок","Огурец","Cucumber"],
+["Помідор","Помидор","Tomato"],
+["Капуста білокачанна","Капуста белокочанная","White cabbage"],
+["Морква","Морковь","Carrot"],
+["Броколі","Брокколи","Broccoli"],
+["Авокадо","Авокадо","Avocado"],
+["Яловичина пісна (варена)","Говядина постная (варёная)","Lean beef (boiled)"],
+["Свинина пісна (запечена)","Свинина постная (запечённая)","Lean pork (baked)"],
+["Лосось","Лосось","Salmon"],
+["Тунець у власному соку","Тунец в собственном соку","Tuna in its own juice"],
+["Індичка філе","Филе индейки","Turkey fillet"],
+["Оливкова олія","Оливковое масло","Olive oil"],
+["Вершкове масло","Сливочное масло","Butter"],
+["Мигдаль","Миндаль","Almonds"],
+["Арахіс","Арахис","Peanuts"],
+["Арахісова паста","Арахисовая паста","Peanut butter"],
+["Чорний шоколад","Тёмный шоколад","Dark chocolate"],
+["Мед","Мёд","Honey"],
+["Борщ","Борщ","Borscht"],
+["Вареники з картоплею","Вареники с картофелем","Potato dumplings (vareniki)"],
+["Протеїн сироватковий (порошок)","Протеин сывороточный (порошок)","Whey protein (powder)"],
+["Жим лежачи","Жим лёжа","Bench press"],
+["Жим гантелей лежачи","Жим гантелей лёжа","Dumbbell bench press"],
+["Жим на похилій лавці","Жим на наклонной скамье","Incline bench press"],
+["Віджимання","Отжимания","Push-ups"],
+["Присідання зі штангою","Приседания со штангой","Barbell squat"],
+["Жим ногами","Жим ногами","Leg press"],
+["Випади з гантелями","Выпады с гантелями","Dumbbell lunges"],
+["Румунська тяга","Румынская тяга","Romanian deadlift"],
+["Станова тяга","Становая тяга","Deadlift"],
+["Підтягування","Подтягивания","Pull-ups"],
+["Тяга штанги в нахилі","Тяга штанги в наклоне","Bent-over barbell row"],
+["Тяга верхнього блоку","Тяга верхнего блока","Lat pulldown"],
+["Жим стоячи","Жим стоя","Overhead press"],
+["Підйом гантелей убік","Подъём гантелей в стороны","Lateral raise"],
+["Згинання на біцепс","Сгибание на бицепс","Biceps curl"],
+["Французький жим","Французский жим","Skull crushers"],
+["Розгинання на трицепс (блок)","Разгибание на трицепс (блок)","Triceps pushdown (cable)"],
+["Скручування","Скручивания","Crunches"],
+["Підйом на носки","Подъём на носки","Calf raise"],
+["Гіперекстензія","Гиперэкстензия","Back extension"],
+["Сніданок","Завтрак","Breakfast"],
+["Обід","Обед","Lunch"],
+["Вечеря","Ужин","Dinner"],
+["Перекуси","Перекусы","Snacks"],
+["Майже без руху","Почти без движения","Almost no activity"],
+["1–3 тренування на тиждень","1–3 тренировки в неделю","1–3 workouts per week"],
+["3–5 тренувань на тиждень","3–5 тренировок в неделю","3–5 workouts per week"],
+["6–7 тренувань на тиждень","6–7 тренировок в неделю","6–7 workouts per week"],
+["Схуднути","Похудеть","Lose weight"],
+["Тримати вагу","Удерживать вес","Maintain weight"],
+["Набрати масу","Набрать массу","Gain weight"],
+["січ","янв","Jan"],["лют","фев","Feb"],["бер","мар","Mar"],["кві","апр","Apr"],["тра","мая","May"],["чер","июн","Jun"],
+["лип","июл","Jul"],["сер","авг","Aug"],["вер","сен","Sep"],["жов","окт","Oct"],["лис","ноя","Nov"],["гру","дек","Dec"],
+["неділя","воскресенье","Sunday"],["понеділок","понедельник","Monday"],["вівторок","вторник","Tuesday"],["середа","среда","Wednesday"],
+["четвер","четверг","Thursday"],["п'ятниця","пятница","Friday"],["субота","суббота","Saturday"],
+["Сьогодні ще немає запису.","Сегодня записи ещё нет.","No entry yet today."],
+["Сьогодні","Сегодня","Today"],["Вчора","Вчера","Yesterday"],
+["кг","кг","kg"],["г","г","g"],["см","см","cm"],["ккал","ккал","kcal"],["Ккал","Ккал","Kcal"],
+["Їжа","Еда","Food"],["Тренування","Тренировки","Workouts"],["Прогрес","Прогресс","Progress"],["Цілі","Цели","Goals"],["Розділи","Разделы","Sections"],
+["Калорії","Калории","Calories"],
+["понад ціль","сверх цели","over goal"],
+["ккал лишилось","ккал осталось","kcal left"],
+["Форма","Форма","Forma"],
+["Це приклад даних, щоб показати, як усе виглядає.","Это пример данных, чтобы показать, как всё выглядит.","This is sample data to show how everything looks."],
+["Очистити","Очистить","Clear"],
+["Налаштуйте цілі у вкладці «Цілі» або подивіться приклад.","Настройте цели во вкладке «Цели» или посмотрите пример.","Set your goals in the “Goals” tab or view a sample."],
+["Приклад","Пример","Sample"],
+["З'їдено","Съедено","Eaten"],["Ціль","Цель","Goal"],
+["Білки","Белки","Protein"],["Жири","Жиры","Fat"],["Вуглеводи","Углеводы","Carbs"],
+["Додати їжу","Добавить еду","Add food"],
+["об'єм","объём","volume"],
+["Відкрити","Открыть","Open"],
+["Почати тренування","Начать тренировку","Start workout"],
+["Вага","Вес","Weight"],
+["Вага сьогодні","Вес сегодня","Weight today"],
+["Записати","Записать","Log"],
+["Останній запис:","Последняя запись:","Last entry:"],
+["Записів ще немає","Записей пока нет","No entries yet"],
+["Попередній день","Предыдущий день","Previous day"],
+["Наступний день","Следующий день","Next day"],
+["Б / Ж / В","Б / Ж / У","P / F / C"],
+["Лишилось","Осталось","Left"],
+["Видалити","Удалить","Delete"],
+["Порожньо","Пусто","Empty"],
+["+ Додати","+ Добавить","+ Add"],
+["Додати до:","Добавить в:","Add to:"],
+["Закрити","Закрыть","Close"],
+["Пошук продукту","Поиск продукта","Search food"],
+["+ Свій продукт","+ Свой продукт","+ Custom food"],
+["Свій продукт","Свой продукт","Custom food"],
+["Назва","Название","Name"],
+["Значення на 100 г","Значения на 100 г","Values per 100 g"],
+["Зберегти і вибрати","Сохранить и выбрать","Save and select"],
+["Вага порції","Вес порции","Serving weight"],
+["Вага упаковки","Вес упаковки","Pack weight"],
+["Додати","Добавить","Add"],
+["+ Нове","+ Новая","+ New"],
+["Журнал порожній","Журнал пуст","The log is empty"],
+["Запишіть вправи, підходи, повтори й вагу. Тут з'явиться історія та об'єм.","Записывайте упражнения, подходы, повторы и вес. Здесь появятся история и объём.","Log exercises, sets, reps and weight. History and volume will appear here."],
+["← Назад","← Назад","← Back"],
+["Видалити вправу","Удалить упражнение","Delete exercise"],
+["Повтори","Повторы","Reps"],
+["Повторів","Повторов","Reps"],
+["підхід","подход","set"],
+["+ Підхід","+ Подход","+ Set"],
+["Додати вправу","Добавить упражнение","Add exercise"],
+["Своя вправа","Своё упражнение","Custom exercise"],
+["Видалити тренування","Удалить тренировку","Delete workout"],
+["Потрібно хоча б два записи, щоб побудувати графік.","Нужно хотя бы две записи, чтобы построить график.","At least two entries are needed to draw a chart."],
+["Графік","График","Chart"],
+["Стовпчики","Столбцы","Bars"],
+["Калорії за 7 днів","Калории за 7 дней","Calories, last 7 days"],
+["пунктир — ціль","пунктир — цель","dashed line = goal"],
+["Середнє в дні із записами:","Среднее в дни с записями:","Average on logged days:"],
+["Об'єм тренувань","Объём тренировок","Workout volume"],
+["по тижнях","по неделям","by week"],
+["Одиниці виміру","Единицы измерения","Units"],
+["Метричні","Метрические","Metric"],
+["Імперські","Имперские","Imperial"],
+["Вага в кг, зріст у см, порції в грамах.","Вес в кг, рост в см, порции в граммах.","Weight in kg, height in cm, servings in grams."],
+["Вага в lb, зріст у ft і in, порції в oz.","Вес в lb, рост в ft и in, порции в oz.","Weight in lb, height in ft and in, servings in oz."],
+["Калорії завжди в ккал, а харчова цінність продуктів дається на 100 г.","Калории всегда в ккал, а пищевая ценность продуктов указана на 100 г.","Calories are always in kcal, and food nutrition is given per 100 g."],
+["Вік","Возраст","Age"],
+["Зріст","Рост","Height"],
+["Стать","Пол","Sex"],
+["Про вас","О вас","About you"],
+["Чоловік","Мужчина","Male"],
+["Жінка","Женщина","Female"],
+["Активність","Активность","Activity"],
+["Мета","Цель","Goal"],
+["Рекомендація (формула Міффліна — Сан-Жеора)","Рекомендация (формула Миффлина — Сан-Жеора)","Recommendation (Mifflin–St Jeor formula)"],
+["базовий обмін","базовый обмен","BMR"],
+["Застосувати рекомендацію","Применить рекомендацию","Apply recommendation"],
+["Мої цілі на день","Мои цели на день","My daily goals"],
+["Зберегти цілі","Сохранить цели","Save goals"],
+["Дані","Данные","Data"],
+["Записи зберігаються лише в цьому застосунку на телефоні. Якщо видалити застосунок, вони зникнуть, тому час від часу зберігайте копію.","Записи хранятся только в этом приложении на телефоне. Если удалить приложение, они исчезнут, поэтому время от времени сохраняйте копию.","Entries are stored only in this app on your phone. If you delete the app they will be lost, so save a backup from time to time."],
+["Зберегти копію","Сохранить копию","Save backup"],
+["Відновити з копії","Восстановить из копии","Restore from backup"],
+["Показати приклад","Показать пример","Show sample"],
+["Видалити все","Удалить всё","Delete all"],
+["Вкажіть назву і калорії","Укажите название и калории","Enter a name and calories"],
+["Вкажіть вагу","Укажите вес","Enter weight"],
+["Додано:","Добавлено:","Added:"],
+["Додано","Добавлено","Added"],
+["Записано","Записано","Logged"],
+["Цілі оновлено","Цели обновлены","Goals updated"],
+["Збережено, закінчується на","Сохранён, оканчивается на","Saved, ends in"],
+["Збережено","Сохранено","Saved"],
+["Спершу видаліть свої записи","Сначала удалите свои записи","Delete your entries first"],
+["Очищено","Очищено","Cleared"],
+["Натисніть ще раз, щоб видалити все","Нажмите ещё раз, чтобы удалить всё","Tap again to delete everything"],
+["Груди і трицепс","Грудь и трицепс","Chest and triceps"],
+["Спина і біцепс","Спина и бицепс","Back and biceps"],
+["Ноги","Ноги","Legs"],
+["Розпізнавання їжі (Gemini)","Распознавание еды (Gemini)","Food recognition (Gemini)"],
+["Фото надсилається в Google Gemini за вашим особистим ключем із Google AI Studio. Ключ зберігається лише на цьому телефоні. На безкоштовному рівні Google може використовувати надіслані дані, зокрема фото, для покращення своїх продуктів.","Фото отправляется в Google Gemini по вашему личному ключу из Google AI Studio. Ключ хранится только на этом телефоне. На бесплатном уровне Google может использовать отправленные данные, в том числе фото, для улучшения своих продуктов.","The photo is sent to Google Gemini using your personal key from Google AI Studio. The key is stored only on this phone. On the free tier, Google may use the data you send, including photos, to improve its products."],
+["Ключ Gemini API","Ключ Gemini API","Gemini API key"],
+["Вставте ключ","Вставьте ключ","Paste the key"],
+["Модель","Модель","Model"],
+["Якщо скан каже, що моделі не знайдено, оберіть іншу зі списку або вставте назву з Google AI Studio.","Если скан сообщает, что модель не найдена, выберите другую из списка или вставьте название из Google AI Studio.","If the scan says the model was not found, pick another from the list or paste a name from Google AI Studio."],
+["Зберегти","Сохранить","Save"],
+["Видалити ключ","Удалить ключ","Delete key"],
+["Страва","Блюдо","Dish"],
+["Ключ Gemini не підійшов або немає доступу. Введіть його ще раз.","Ключ Gemini не подошёл или нет доступа. Введите его ещё раз.","The Gemini key was rejected or has no access. Enter it again."],
+["Вичерпано безкоштовний ліміт Gemini. Спробуйте пізніше.","Исчерпан бесплатный лимит Gemini. Попробуйте позже.","The free Gemini limit has been used up. Try again later."],
+["Gemini не знайшов цієї моделі. Змініть її у «Цілі» → «Розпізнавання їжі».","Gemini не нашёл эту модель. Измените её в «Цели» → «Распознавание еды».","Gemini could not find this model. Change it in “Goals” → “Food recognition”."],
+["Gemini не став обробляти це фото. Спробуйте інше.","Gemini не стал обрабатывать это фото. Попробуйте другое.","Gemini declined to process this photo. Try another one."],
+["Фото завелике. Оберіть інше.","Фото слишком большое. Выберите другое.","The photo is too large. Choose another one."],
+["Не вдалося прочитати фото. Оберіть інше.","Не удалось прочитать фото. Выберите другое.","Could not read the photo. Choose another one."],
+["Немає з'єднання з інтернетом.","Нет соединения с интернетом.","No internet connection."],
+["Не вдалося розібрати відповідь. Спробуйте ще раз.","Не удалось разобрать ответ. Попробуйте ещё раз.","Could not parse the response. Try again."],
+["Не вийшло розпізнати. Спробуйте ще раз.","Не получилось распознать. Попробуйте ещё раз.","Recognition failed. Try again."],
+["Скан їжі","Скан еды","Food scan"],
+["Сфотографуйте страву зверху при хорошому світлі. Якщо знаєте склад або вагу, напишіть це перед розпізнаванням: оцінка буде точнішою.","Сфотографируйте блюдо сверху при хорошем освещении. Если знаете состав или вес, напишите это перед распознаванием: оценка будет точнее.","Take a photo of the dish from above in good light. If you know the ingredients or weight, write it before recognition: the estimate will be more accurate."],
+["Камера","Камера","Camera"],
+["Галерея","Галерея","Gallery"],
+["← До пошуку","← К поиску","← Back to search"],
+["Фото страви","Фото блюда","Photo of the dish"],
+["Опис, за бажанням","Описание, по желанию","Description (optional)"],
+["Наприклад: гречка з куркою, близько 10 oz","Например: гречка с курицей, около 10 oz","For example: buckwheat with chicken, about 10 oz"],
+["Наприклад: гречка з куркою, близько 300 г","Например: гречка с курицей, около 300 г","For example: buckwheat with chicken, about 300 g"],
+["Ключ береться в Google AI Studio (Get API key) і зберігається лише на цьому телефоні.","Ключ берётся в Google AI Studio (Get API key) и хранится только на этом телефоне.","Get the key in Google AI Studio (Get API key); it is stored only on this phone."],
+["Аналізую фото…","Анализирую фото…","Analyzing the photo…"],
+["Зупинити","Остановить","Stop"],
+["Розпізнати ще раз","Распознать ещё раз","Recognize again"],
+["Розпізнати","Распознать","Recognize"],
+["Інше фото","Другое фото","Another photo"],
+["Їжі на фото не знайдено.","Еды на фото не найдено.","No food found in the photo."],
+["Прибрати","Убрать","Remove"],
+["Це оцінка за фото. Перевірте вагу порцій, вона найбільше впливає на результат.","Это оценка по фото. Проверьте вес порций, он больше всего влияет на результат.","This is an estimate from the photo. Check the portion weights, they affect the result the most."],
+["Додати до","Добавить в","Add to"],
+["Додати в щоденник","Добавить в дневник","Add to diary"],
+["Немає що додавати","Нечего добавлять","Nothing to add"],
+["Це не схоже на ключ Gemini API.","Это не похоже на ключ Gemini API.","That does not look like a Gemini API key."],
+["Введіть ключ Gemini API.","Введите ключ Gemini API.","Enter a Gemini API key."],
+["Назва моделі некоректна","Название модели некорректно","Invalid model name"],
+["Це не схоже на ключ Gemini API","Это не похоже на ключ Gemini API","That does not look like a Gemini API key"],
+["Ключ видалено","Ключ удалён","Key deleted"],
+["Копія Форми","Копия Формы","Forma backup"],
+["Не вдалося зберегти копію","Не удалось сохранить копию","Could not save the backup"],
+["Копію збережено","Копия сохранена","Backup saved"],
+["Це не фото","Это не фото","This is not a photo"],
+["Дані відновлено","Данные восстановлены","Data restored"],
+["Це не файл копії «Форми»","Это не файл копии «Формы»","This is not a Forma backup file"],
+["Штрих-коди","Штрихкоды","Barcodes"],
+["Штрих-код","Штрихкод","Barcode"],
+["на 100 г","на 100 г","per 100 g"],
+["Видалити?","Удалить?","Delete?"],
+["Видалити продукт","Удалить продукт","Delete food"],
+["Знайти в базі за штрих-кодом","Найти в базе по штрихкоду","Look up by barcode"],
+["Нічого не знайдено. Додайте свій продукт нижче.","Ничего не найдено. Добавьте свой продукт ниже.","Nothing found. Add your own food below."],
+["Продукт видалено","Продукт удалён","Food deleted"],
+["Забагато запитів до бази. Зачекайте хвилину й спробуйте ще раз.","Слишком много запросов к базе. Подождите минуту и попробуйте ещё раз.","Too many requests to the database. Wait a minute and try again."],
+["База не відповіла вчасно. Спробуйте ще раз.","База не ответила вовремя. Попробуйте ещё раз.","The database did not respond in time. Try again."],
+["База Open Food Facts зараз недоступна. Спробуйте пізніше.","База Open Food Facts сейчас недоступна. Попробуйте позже.","The Open Food Facts database is unavailable right now. Try again later."],
+["Не вийшло зв'язатися з базою. Спробуйте ще раз.","Не получилось связаться с базой. Попробуйте ещё раз.","Could not reach the database. Try again."],
+["У базі є цей товар, але немає калорій. Введіть значення з етикетки (на 100 г).","В базе есть этот товар, но нет калорий. Введите значения с этикетки (на 100 г).","The database has this product but no calories. Enter the values from the label (per 100 g)."],
+["У базі немає частини значень БЖВ. Порожні значення записуються як 0.","В базе нет части значений БЖУ. Пустые значения записываются как 0.","Some macro values are missing in the database. Empty values are saved as 0."],
+["Калорії не збігаються з БЖВ (за БЖВ приблизно","Калории не совпадают с БЖУ (по БЖУ примерно","Calories do not match the macros (macros give about"],
+["). Звірте з етикеткою.","). Сверьте с этикеткой.","). Check it against the label."],
+["Цей продукт уже збережено у «Мої продукти».","Этот продукт уже сохранён в «Мои продукты».","This food is already saved in “My foods”."],
+["Цього штрих-коду немає в базі Open Food Facts. Введіть дані з етикетки (на 100 г, на порцію чи на упаковку: оберіть нижче). Додаток запам'ятає продукт, і наступного разу він знайдеться одразу.","Этого штрихкода нет в базе Open Food Facts. Введите данные с этикетки (на 100 г, на порцию или на упаковку: выберите ниже). Приложение запомнит продукт, и в следующий раз он найдётся сразу.","This barcode is not in the Open Food Facts database. Enter the data from the label (per 100 g, per serving or per pack: choose below). The app will remember the food and find it right away next time."],
+["Без назви","Без названия","Unnamed"],
+["· додати до:","· добавить в:","· add to:"],
+["Скільки ви з'їли,","Сколько вы съели,","How much you ate,"],
+["на порцію","на порцию","per serving"],
+["на упаковку","на упаковку","per pack"],
+["Цифри на етикетці вказано:","Цифры на этикетке указаны:","The label values are given:"],
+["На 100 г","На 100 г","Per 100 g"],
+["На порцію","На порцию","Per serving"],
+["На упаковку","На упаковку","Per pack"],
+["порції","порции","serving"],
+["упаковки","упаковки","pack"],
+["Значення","Значения","Values"],
+["Змінити дані","Изменить данные","Edit data"],
+["Порція","Порция","Serving"],
+["Упаковка","Упаковка","Pack"],
+["Запам'ятати продукт у «Мої продукти»","Запомнить продукт в «Мои продукты»","Remember the food in “My foods”"],
+["Мої продукти","Мои продукты","My foods"],
+["Додати й сканувати ще","Добавить и сканировать ещё","Add and scan another"],
+["Сканувати інший","Сканировать другой","Scan another"],
+["Дані про продукт: Open Food Facts, ліцензія ODbL. Їх вносять користувачі, тому звіряйте з етикеткою.","Данные о продукте: Open Food Facts, лицензия ODbL. Их вносят пользователи, поэтому сверяйте с этикеткой.","Food data: Open Food Facts, ODbL licence. It is contributed by users, so check it against the label."],
+["Наведіть камеру на штрих-код на етикетці й тримайте телефон рівно.","Наведите камеру на штрихкод на этикетке и держите телефон ровно.","Point the camera at the barcode on the label and hold the phone steady."],
+["Фото","Фото","Photo"],
+["Цифри","Цифры","Digits"],
+["Ліхтарик","Фонарик","Flashlight"],
+["Камеру вимкнено.","Камера выключена.","The camera is off."],
+["Увімкнути камеру","Включить камеру","Turn on camera"],
+["Зробити фото","Сделать фото","Take a photo"],
+["З галереї","Из галереи","From gallery"],
+["Ввести цифри","Ввести цифры","Enter digits"],
+["Наприклад: 5449000000996","Например: 5449000000996","For example: 5449000000996"],
+["Цифри під штрих-кодом","Цифры под штрихкодом","Digits under the barcode"],
+["Знайти","Найти","Find"],
+["← До камери","← К камере","← Back to camera"],
+["Шукаю штрих-код на фото…","Ищу штрихкод на фото…","Looking for a barcode in the photo…"],
+["Шукаю товар у базі Open Food Facts…","Ищу товар в базе Open Food Facts…","Looking up the product in Open Food Facts…"],
+["Скасувати","Отмена","Cancel"],
+["Спробувати ще","Попробовать ещё","Try again"],
+["Ввести вручну","Ввести вручную","Enter manually"],
+["На 100 г:","На 100 г:","Per 100 g:"],
+["Сканер читає штрих-код на етикетці й шукає продукт у відкритій базі Open Food Facts (openfoodfacts.org, ліцензія ODbL). Відео з камери нікуди не надсилається: у базу йде лише номер штрих-коду.","Сканер читает штрихкод на этикетке и ищет продукт в открытой базе Open Food Facts (openfoodfacts.org, лицензия ODbL). Видео с камеры никуда не отправляется: в базу уходит только номер штрихкода.","The scanner reads the barcode on the label and looks the food up in the open Open Food Facts database (openfoodfacts.org, ODbL licence). Camera video is never sent anywhere: only the barcode number goes to the database."],
+["Дані в базі вносять волонтери, тому вони бувають неточними або неповними. Звіряйте з етикеткою. Продукти, які ви зберегли, лежать у списку «Мої продукти» на цьому телефоні","Данные в базе вносят волонтёры, поэтому они бывают неточными или неполными. Сверяйте с этикеткой. Продукты, которые вы сохранили, лежат в списке «Мои продукты» на этом телефоне","The data in the database is contributed by volunteers, so it can be inaccurate or incomplete. Check it against the label. Foods you saved are in the “My foods” list on this phone"],
+["зі штрих-кодом","со штрихкодом","with a barcode"],
+["Немає доступу до камери. Дозвольте її для «Форми»: Налаштування телефона → Застосунки → Форма → Дозволи → Камера. Або скористайтеся фото чи введіть цифри.","Нет доступа к камере. Разрешите её для приложения: Настройки телефона → Приложения → Форма → Разрешения → Камера. Или воспользуйтесь фото либо введите цифры.","No camera access. Allow it for the app: Phone Settings → Apps → Форма → Permissions → Camera. Or use a photo or enter the digits."],
+["Камеру зараз використовує інший застосунок. Закрийте його й спробуйте ще раз, або скористайтеся фото.","Камеру сейчас использует другое приложение. Закройте его и попробуйте ещё раз или воспользуйтесь фото.","Another app is using the camera right now. Close it and try again, or use a photo."],
+["Не вдалося увімкнути камеру. Скористайтеся фото або введіть цифри.","Не удалось включить камеру. Воспользуйтесь фото или введите цифры.","Could not turn on the camera. Use a photo or enter the digits."],
+["Не виходить? Піднесіть ближче (10–20 см), додайте світла або ввімкніть ліхтарик.","Не получается? Поднесите ближе (10–20 см), добавьте света или включите фонарик.","Not working? Move closer (10–20 cm), add light or turn on the flashlight."],
+["Камера недоступна в цьому застосунку. Скористайтеся фото або введіть цифри.","Камера недоступна в этом приложении. Воспользуйтесь фото или введите цифры.","The camera is not available in this app. Use a photo or enter the digits."],
+["Чекаю на камеру… Якщо запит дозволу не з'явився, скористайтеся «Фото» або «Цифри».","Жду камеру… Если запрос разрешения не появился, воспользуйтесь «Фото» или «Цифры».","Waiting for the camera… If no permission prompt appeared, use “Photo” or “Digits”."],
+["Камеру відключено. Натисніть «Увімкнути камеру».","Камера отключена. Нажмите «Включить камеру».","The camera was disconnected. Tap “Turn on camera”."],
+["На фото не вдалося прочитати штрих-код. Сфотографуйте ближче й різкіше, щоб штрих-код займав майже весь кадр, або введіть цифри.","Не удалось прочитать штрихкод на фото. Сфотографируйте ближе и резче, чтобы штрихкод занимал почти весь кадр, или введите цифры.","Could not read a barcode in the photo. Take a closer, sharper photo so that the barcode fills almost the whole frame, or enter the digits."],
+["Не вдалося відкрити це фото. Спробуйте інше.","Не удалось открыть это фото. Попробуйте другое.","Could not open this photo. Try another one."],
+["Перевірте цифри: у штрих-коді 13 цифр (іноді 8 або 12), остання цифра контрольна.","Проверьте цифры: в штрихкоде 13 цифр (иногда 8 или 12), последняя цифра контрольная.","Check the digits: a barcode has 13 digits (sometimes 8 or 12), the last one is a check digit."],
+["Введіть дані з етикетки: оберіть, на що вони вказані (на 100 г, на порцію чи на упаковку).","Введите данные с этикетки: выберите, на что они указаны (на 100 г, на порцию или на упаковку).","Enter the data from the label: choose what they refer to (per 100 g, per serving or per pack)."],
+["Зробіть фото штрих-коду так, щоб він займав майже весь кадр. Якщо фото не вибрано, натисніть кнопку ще раз.","Сделайте фото штрихкода так, чтобы он занимал почти весь кадр. Если фото не выбрано, нажмите кнопку ещё раз.","Take a photo of the barcode so that it fills almost the whole frame. If no photo was chosen, tap the button again."],
+["Ліхтарик недоступний","Фонарик недоступен","Flashlight unavailable"],
+["Вкажіть назву","Укажите название","Enter a name"],
+["Вкажіть калорії з етикетки (0, якщо їх немає)","Укажите калории с этикетки (0, если их нет)","Enter the calories from the label (0 if none)"],
+["Вкажіть вагу порції або упаковки","Укажите вес порции или упаковки","Enter the serving or pack weight"],
+["Вкажіть калорії на 100 г (0, якщо їх немає)","Укажите калории на 100 г (0, если их нет)","Enter calories per 100 g (0 if none)"],
+["Камеру вимкнено, поки застосунок був у фоні. Натисніть «Увімкнути камеру».","Камера выключена, пока приложение работало в фоне. Нажмите «Включить камеру».","The camera was turned off while the app was in the background. Tap “Turn on camera”."],
+["Мова · Язык · Language","Мова · Язык · Language","Мова · Язык · Language"],
+["Тема","Тема","Theme"],
+["Системна","Системная","System"],
+["Світла","Светлая","Light"],
+["Темна","Тёмная","Dark"],
+["Системна тема повторює налаштування телефона.","Системная тема повторяет настройку телефона.","The system theme follows your phone setting."],
+["Вигляд","Внешний вид","Appearance"],
+["Вода й напої","Вода и напитки","Water & drinks"],
+["Вода","Вода","Water"],
+["Ціль досягнуто","Цель достигнута","Goal reached"],
+["Випито:","Выпито:","Drunk:"],
+["Зараховано з урахуванням гідратації:","Засчитано с учётом гидратации:","Counted with hydration factored in:"],
+["Інший напій","Другой напиток","Other drink"],
+["Записів ще немає.","Записей пока нет.","No entries yet."],
+["Сховати","Скрыть","Hide"],
+["Усі записи","Все записи","All entries"],
+["Видалити напій","Удалить напиток","Delete drink"],
+["гідратація","гидратация","hydration"],
+["Рекомендація:","Рекомендация:","Recommended:"],
+["на день","на день","per day"],
+["Це приблизно 33 мл на кг ваги. Не враховує спеку, тренування й вагітність, тож за потреби змініть ціль.","Это примерно 33 мл на кг веса. Не учитывает жару, тренировки и беременность, так что при необходимости измените цель.","That is roughly 33 ml per kg of body weight. It does not account for heat, workouts or pregnancy, so adjust the goal if needed."],
+["Денна ціль,","Дневная цель,","Daily goal,"],
+["Вода за 7 днів,","Вода за 7 дней,","Water, last 7 days,"],
+["Напій","Напиток","Drink"],
+["Пошук напою","Поиск напитка","Search drinks"],
+["Усі","Все","All"],
+["Чай і кава","Чай и кофе","Tea & coffee"],
+["Молочні й рослинні","Молочные и растительные","Dairy & plant-based"],
+["Соки й компоти","Соки и компоты","Juices & compotes"],
+["Газовані","Газированные","Fizzy"],
+["Спорт","Спорт","Sport"],
+["Алкоголь","Алкоголь","Alcohol"],
+["Інше","Другое","Other"],
+["Мої напої","Мои напитки","My drinks"],
+["Алкоголь зневоднює: тут він зараховується лише частково або зовсім не зараховується.","Алкоголь обезвоживает: здесь он засчитывается лишь частично или не засчитывается совсем.","Alcohol dehydrates: here it counts only partly or not at all."],
+["Нічого не знайдено. Додайте свій напій нижче.","Ничего не найдено. Добавьте свой напиток ниже.","Nothing found. Add your own drink below."],
+["+ Свій напій","+ Свой напиток","+ Own drink"],
+["Свій напій","Свой напиток","Own drink"],
+["Об’єм,","Объём,","Volume,"],
+["зараховується як вода","засчитывается как вода","counts as water"],
+["Цей напій не зараховується до цілі: міцний алкоголь виводить із організму більше води, ніж дає.","Этот напиток не засчитывается в цель: крепкий алкоголь выводит из организма больше воды, чем даёт.","This drink does not count toward the goal: strong alcohol removes more water from the body than it provides."],
+["Цей напій лише частково поповнює запас води.","Этот напиток лишь частично пополняет запас воды.","This drink only partly replenishes your water."],
+["Додати калорії до щоденника їжі (Перекуси)","Добавить калории в дневник питания (Перекусы)","Add calories to the food diary (Snacks)"],
+["← До списку","← К списку","← Back to list"],
+["Гідратація, %","Гидратация, %","Hydration, %"],
+["Типова порція,","Типичная порция,","Typical serving,"],
+["Гідратація: 100% означає «як вода». Для молока близько 130%, для міцного алкоголю 0%.","Гидратация: 100% означает «как вода». Для молока около 130%, для крепкого алкоголя 0%.","Hydration: 100% means “same as water”. About 130% for milk, 0% for strong spirits."],
+["Значення на 100 мл","Значения на 100 мл","Values per 100 ml"],
+["Вкажіть об’єм","Укажите объём","Enter the volume"],
+["Об’єм завеликий","Объём слишком большой","Volume is too large"],
+["Напій видалено","Напиток удалён","Drink deleted"],
+["Ціль має бути від 0,5 до 8 літрів","Цель должна быть от 0,5 до 8 литров","The goal must be between 0.5 and 8 liters"],
+["мл","мл","ml"],
+["fl oz","fl oz","fl oz"],
+["Вода питна","Вода питьевая","Drinking water"],
+["Вода газована","Вода газированная","Sparkling water"],
+["Мінеральна вода","Минеральная вода","Mineral water"],
+["Мінеральна вода газована","Минеральная вода газированная","Sparkling mineral water"],
+["Лікувальна мінеральна вода","Лечебная минеральная вода","Medicinal mineral water"],
+["Кип’ячена вода","Кипячёная вода","Boiled water"],
+["Тепла вода з лимоном","Тёплая вода с лимоном","Warm water with lemon"],
+["Вода з огірком і м’ятою","Вода с огурцом и мятой","Cucumber and mint water"],
+["Вода з медом","Вода с мёдом","Water with honey"],
+["Вода з імбиром","Вода с имбирём","Ginger water"],
+["Вода з насінням чіа","Вода с семенами чиа","Chia seed water"],
+["Вода зі смаком (без цукру)","Вода со вкусом (без сахара)","Flavored water (sugar-free)"],
+["Вода зі смаком (з цукром)","Вода со вкусом (с сахаром)","Flavored water (sweetened)"],
+["Чай чорний без цукру","Чай чёрный без сахара","Black tea, unsweetened"],
+["Чай чорний з цукром","Чай чёрный с сахаром","Black tea with sugar"],
+["Чай чорний з молоком","Чай чёрный с молоком","Black tea with milk"],
+["Чай чорний з лимоном","Чай чёрный с лимоном","Black tea with lemon"],
+["Чай зелений","Чай зелёный","Green tea"],
+["Чай трав’яний","Чай травяной","Herbal tea"],
+["Чай ромашковий","Чай ромашковый","Chamomile tea"],
+["Чай м’ятний","Чай мятный","Mint tea"],
+["Каркаде","Каркаде","Hibiscus tea"],
+["Чай імбирний з лимоном і медом","Чай имбирный с лимоном и мёдом","Ginger tea with lemon and honey"],
+["Чай масала","Чай масала","Masala chai"],
+["Холодний чай (без цукру)","Холодный чай (без сахара)","Iced tea (unsweetened)"],
+["Холодний чай (з цукром)","Холодный чай (с сахаром)","Iced tea (sweetened)"],
+["Матча","Матча","Matcha"],
+["Матча-лате","Матча-латте","Matcha latte"],
+["Бабл-ті","Баббл-ти","Bubble tea"],
+["Какао на молоці","Какао на молоке","Cocoa with milk"],
+["Гарячий шоколад","Горячий шоколад","Hot chocolate"],
+["Цикорій","Цикорий","Chicory drink"],
+["Еспресо","Эспрессо","Espresso"],
+["Допіо (подвійне еспресо)","Допио (двойной эспрессо)","Doppio (double espresso)"],
+["Американо","Американо","Americano"],
+["Кава чорна (фільтр)","Кофе чёрный (фильтр)","Filter coffee, black"],
+["Кава з цукром","Кофе с сахаром","Coffee with sugar"],
+["Кава з молоком","Кофе с молоком","Coffee with milk"],
+["Капучино","Капучино","Cappuccino"],
+["Лате","Латте","Latte"],
+["Флет вайт","Флэт уайт","Flat white"],
+["Раф","Раф","Raf coffee"],
+["Мокко","Мокко","Mocha"],
+["Кава 3 в 1 (пакетик)","Кофе 3 в 1 (пакетик)","3-in-1 coffee (sachet)"],
+["Холодна кава (айс-лате)","Холодный кофе (айс-латте)","Iced latte"],
+["Фраппе","Фраппе","Frappé"],
+["Кава без кофеїну","Кофе без кофеина","Decaf coffee"],
+["Молоко 0,5%","Молоко 0,5%","Skim milk 0.5%"],
+["Молоко 1,5%","Молоко 1,5%","Milk 1.5%"],
+["Молоко 3,2%","Молоко 3,2%","Milk 3.2%"],
+["Козяче молоко","Козье молоко","Goat milk"],
+["Кефір 1%","Кефир 1%","Kefir 1%"],
+["Ряжанка 4%","Ряженка 4%","Ryazhenka 4%"],
+["Простокваша 2,5%","Простокваша 2,5%","Soured milk 2.5%"],
+["Варенець","Варенец","Baked fermented milk (varenets)"],
+["Айран","Айран","Ayran"],
+["Питний йогурт","Питьевой йогурт","Drinking yogurt"],
+["Молочна сироватка","Молочная сыворотка","Whey (milk serum)"],
+["Молочний коктейль","Молочный коктейль","Milkshake"],
+["Лассі солодка","Лесси сладкая","Sweet lassi"],
+["Вівсяне молоко","Овсяное молоко","Oat milk"],
+["Мигдальне молоко (без цукру)","Миндальное молоко (без сахара)","Almond milk (unsweetened)"],
+["Соєве молоко","Соевое молоко","Soy milk"],
+["Рисове молоко","Рисовое молоко","Rice milk"],
+["Кокосове молоко (напій)","Кокосовое молоко (напиток)","Coconut milk drink"],
+["Протеїновий коктейль на воді","Протеиновый коктейль на воде","Protein shake with water"],
+["Протеїновий коктейль на молоці","Протеиновый коктейль на молоке","Protein shake with milk"],
+["Апельсиновий сік","Апельсиновый сок","Orange juice"],
+["Свіжовичавлений сік (фреш)","Свежевыжатый сок (фреш)","Fresh-squeezed juice"],
+["Яблучний сік","Яблочный сок","Apple juice"],
+["Виноградний сік","Виноградный сок","Grape juice"],
+["Томатний сік","Томатный сок","Tomato juice"],
+["Мультифруктовий сік","Мультифруктовый сок","Multifruit juice"],
+["Грейпфрутовий сік","Грейпфрутовый сок","Grapefruit juice"],
+["Ананасовий сік","Ананасовый сок","Pineapple juice"],
+["Гранатовий сік","Гранатовый сок","Pomegranate juice"],
+["Вишневий сік","Вишнёвый сок","Cherry juice"],
+["Морквяний сік","Морковный сок","Carrot juice"],
+["Березовий сік","Берёзовый сок","Birch sap"],
+["Фруктовий нектар","Фруктовый нектар","Fruit nectar"],
+["Смузі фруктовий","Смузи фруктовый","Fruit smoothie"],
+["Смузі зелений","Смузи зелёный","Green smoothie"],
+["Смузі з йогуртом","Смузи с йогуртом","Yogurt smoothie"],
+["Компот (з цукром)","Компот (с сахаром)","Fruit compote (sweetened)"],
+["Компот (без цукру)","Компот (без сахара)","Fruit compote (unsweetened)"],
+["Узвар","Узвар","Uzvar (dried-fruit compote)"],
+["Морс ягідний","Морс ягодный","Berry mors"],
+["Кисіль","Кисель","Kissel"],
+["Лимонад домашній","Лимонад домашний","Homemade lemonade"],
+["Квас","Квас","Kvass"],
+["Кокосова вода","Кокосовая вода","Coconut water"],
+["Сік алое","Сок алоэ","Aloe drink"],
+["Кола","Кола","Cola"],
+["Кола без цукру","Кола без сахара","Diet cola"],
+["Газований лимонад","Газированный лимонад","Sparkling lemonade"],
+["Апельсиновий газований напій","Апельсиновый газированный напиток","Orange soda"],
+["Дюшес (грушевий лимонад)","Дюшес (грушевый лимонад)","Pear soda"],
+["Тонік","Тоник","Tonic water"],
+["Імбирний ель","Имбирный эль","Ginger ale"],
+["Газований напій без цукру","Газированный напиток без сахара","Sugar-free soda"],
+["Енергетик","Энергетик","Energy drink"],
+["Енергетик без цукру","Энергетик без сахара","Sugar-free energy drink"],
+["Комбуча","Комбуча","Kombucha"],
+["Сироп, розведений водою","Сироп, разбавленный водой","Syrup diluted with water"],
+["Мінеральна вода з соком","Минеральная вода с соком","Sparkling water with juice"],
+["Ізотонік (спортивний напій)","Изотоник (спортивный напиток)","Sports drink (isotonic)"],
+["Регідратаційний розчин (сольовий)","Регидратационный раствор (солевой)","Oral rehydration solution"],
+["Напій з електролітами (без цукру)","Напиток с электролитами (без сахара)","Electrolyte drink (sugar-free)"],
+["Шипуча таблетка з електролітами","Шипучая таблетка с электролитами","Electrolyte effervescent tablet"],
+["Домашній ізотонік (вода, мед, сіль, лимон)","Домашний изотоник (вода, мёд, соль, лимон)","Homemade isotonic (water, honey, salt, lemon)"],
+["Передтренувальний напій","Предтренировочный напиток","Pre-workout drink"],
+["Напій з амінокислотами (BCAA)","Напиток с аминокислотами (BCAA)","BCAA drink"],
+["Гейнер на воді","Гейнер на воде","Mass gainer shake with water"],
+["Пиво безалкогольне","Пиво безалкогольное","Non-alcoholic beer"],
+["Пиво легке (до 3,5%)","Пиво лёгкое (до 3,5%)","Light beer (up to 3.5%)"],
+["Пиво світле (4–5%)","Пиво светлое (4–5%)","Lager (4–5%)"],
+["Пиво темне (4–5%)","Пиво тёмное (4–5%)","Dark beer (4–5%)"],
+["Пиво міцне (7–9%)","Пиво крепкое (7–9%)","Strong beer (7–9%)"],
+["Пиво з лимонадом (шенді)","Пиво с лимонадом (шенди)","Shandy"],
+["Сидр","Сидр","Cider"],
+["Вино біле сухе","Вино белое сухое","Dry white wine"],
+["Вино червоне сухе","Вино красное сухое","Dry red wine"],
+["Вино солодке","Вино сладкое","Sweet wine"],
+["Ігристе вино (брют)","Игристое вино (брют)","Sparkling wine (brut)"],
+["Глінтвейн","Глинтвейн","Mulled wine"],
+["Горілка","Водка","Vodka"],
+["Віскі","Виски","Whisky"],
+["Коньяк","Коньяк","Cognac"],
+["Ром","Ром","Rum"],
+["Джин","Джин","Gin"],
+["Текіла","Текила","Tequila"],
+["Лікер","Ликёр","Liqueur"],
+["Мохіто","Мохито","Mojito"],
+["Джин-тонік","Джин-тоник","Gin and tonic"],
+["Апероль-шприц","Апероль-шприц","Aperol spritz"],
+["Віскі з колою","Виски с колой","Whisky and cola"],
+["Курячий бульйон","Куриный бульон","Chicken broth"],
+["Овочевий бульйон","Овощной бульон","Vegetable broth"],
+["Відвар шипшини","Отвар шиповника","Rosehip infusion"],
+["Розсіл огірковий","Рассол огуречный","Pickle brine"],
+["Натисніть ще раз, щоб видалити","Нажмите ещё раз, чтобы удалить","Tap again to delete"],
+["Замінити дані з копії?","Заменить данные из копии?","Replace data with the backup?"],
+["Поточні дані буде замінено. Перед цим вони збережуться, і їх можна повернути кнопкою «Повернути попередні дані» в розділі «Дані».","Текущие данные будут заменены. Перед этим они сохранятся, и их можно вернуть кнопкой «Вернуть прежние данные» в разделе «Данные».","Your current data will be replaced. It is saved first, so you can bring it back with the “Restore previous data” button in the Data section."],
+["Повернути попередні дані","Вернуть прежние данные","Restore previous data"],
+["Зараз","Сейчас","Now"],
+["У копії","В копии","In backup"],
+["Їжа, днів","Еда, дней","Food, days"],
+["Тренувань","Тренировок","Workouts"],
+["Записів ваги","Записей веса","Weight entries"],
+["Замінити","Заменить","Replace"],
+["Попередні дані повернено","Прежние данные возвращены","Previous data restored"],
+["Немає попередніх даних","Нет прежних данных","No previous data"],
+["Перевірте вагу: значення поза межами","Проверьте вес: значение вне допустимых пределов","Check the weight: the value is out of range"],
+["Перевірте цілі: значення поза межами","Проверьте цели: значения вне допустимых пределов","Check the goals: the values are out of range"],
+["Не вдалося прочитати збережені дані. Їх копію збережено окремо.","Не удалось прочитать сохранённые данные. Их копия сохранена отдельно.","Couldn't read the saved data. A copy of it was kept separately."]
+];
+var CYR=/[А-Яа-яІіЇїЄєҐґ]/;
+function nz(s){return s.replace(/[’ʼ]/g,"'")}
+var LD={};
+function build(l){
+  var m={},ks=[];
+  D.forEach(function(r){
+    var k=nz(r[0]),v=r[l==="ru"?1:2];
+    if(l==="ru"&&v===k)return;
+    if(!(k in m))ks.push(k);
+    m[k]=v;
+  });
+  ks.sort(function(a,b){return b.length-a.length});
+  var alt=ks.map(function(k){
+    var e=k.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&");
+    return (/^[\p{L}\p{N}]/u.test(k)?"(?<![\\p{L}\\p{N}])":"")+e+(/[\p{L}\p{N}]$/u.test(k)?"(?![\\p{L}\\p{N}])":"");
+  });
+  return {m:m,re:new RegExp(alt.join("|"),"gu")};
+}
+function ruPl(n,a,b,c){n=Math.abs(n);var t=n%100,o=n%10;return (t>10&&t<15)?c:o===1?a:(o>1&&o<5)?b:c}
+var MONRE="(?:січ|лют|бер|кві|тра|чер|лип|сер|вер|жов|лис|гру)";
+var NAMERE=new RegExp("Тренування( \\d{1,2} )("+MONRE+")(?![\\p{L}])","gu");
+var MUK=["січ","лют","бер","кві","тра","чер","лип","сер","вер","жов","лис","гру"],
+    MEN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    MRU=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+function patName(s){return s.replace(NAMERE,function(_,d,m){var i=MUK.indexOf(m);return (LANG==="en"?"Workout":"Тренировка")+d+(LANG==="en"?MEN[i]:MRU[i])})}
+function pat(s){
+  s=patName(s);
+  s=s.replace(/(\d+) вправ(?![\p{L}])/gu,function(_,n){return n+" "+(LANG==="en"?(+n===1?"exercise":"exercises"):ruPl(+n,"упражнение","упражнения","упражнений"))});
+  s=s.replace(/(\d+) підходів(?![\p{L}])/gu,function(_,n){return n+" "+(LANG==="en"?(+n===1?"set":"sets"):ruPl(+n,"подход","подхода","подходов"))});
+  var mp=LANG==="en"?{"Б":"P","Ж":"F","В":"C"}:{"Б":"Б","Ж":"Ж","В":"У"};
+  s=s.replace(/(?<![\p{L}\p{N}])([БЖВ])(?= \d)/gu,function(_,c){return mp[c]});
+  return s;
+}
+function tr(s){
+  if(LANG==="uk"||typeof s!=="string"||!CYR.test(s))return s;
+  s=pat(nz(s));
+  if(!CYR.test(s))return s;
+  var L=LD[LANG]||(LD[LANG]=build(LANG));
+  return s.replace(L.re,function(x){return L.m[x]});
+}
+function trU(s){
+  if(typeof s!=="string"||!CYR.test(s))return s;
+  var n=nz(s),t=n.trim(),L=LD[LANG]||(LD[LANG]=build(LANG));
+  if(L.m[t]!==undefined)return n.replace(t,L.m[t]);
+  return patName(s);
+}
+TR=tr;
+/* ---- перекладач DOM ---- */
+var ATTRS=["placeholder","aria-label","title","alt"];
+var ORIG=new WeakMap(),OUT=new WeakMap(),AO=new WeakMap();
+function tNode(n){
+  var cur=n.data,o=ORIG.get(n);
+  if(o===undefined||OUT.get(n)!==cur){o=cur;ORIG.set(n,o)}
+  var t=LANG==="uk"?o:(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("[data-nt]")?trU(o):tr(o));
+  if(t!==cur)n.data=t;
+  OUT.set(n,t);
+}
+function tAttr(el,a,fn){
+  var v=el.getAttribute(a);if(v==null)return;
+  var m=AO.get(el);if(!m){m={};AO.set(el,m)}
+  var r=m[a];
+  if(!r||r.out!==v)r=m[a]={o:v,out:v};
+  var t=LANG==="uk"?r.o:(fn||tr)(r.o);
+  if(t!==v)el.setAttribute(a,t);
+  r.out=t;
+}
+function walk(n){
+  if(n.nodeType===3){tNode(n);return}
+  if(n.nodeType!==1)return;
+  var tg=n.tagName;if(tg==="SCRIPT"||tg==="STYLE")return;
+  for(var i=0;i<ATTRS.length;i++)if(n.hasAttribute(ATTRS[i]))tAttr(n,ATTRS[i]);
+  if(tg==="INPUT"&&n.id==="wn"&&n.hasAttribute("value"))tAttr(n,"value",trU);
+  for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+}
+var MO=null;
+function onMut(list){
+  for(var i=0;i<list.length;i++){
+    var m=list[i];
+    if(m.type==="characterData")tNode(m.target);
+    else if(m.type==="attributes")tAttr(m.target,m.attributeName);
+    else for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j]);
+  }
+}
+function apply(){
+  if(MO)MO.disconnect();
+  if(document.body)walk(document.body);
+  document.title=LANG==="en"?"Forma":"Форма";
+  document.documentElement.lang=LANG;
+  if(LANG!=="uk"&&document.body){
+    if(!MO)MO=new MutationObserver(onMut);
+    MO.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  }
+}
+/* ---- налаштування ---- */
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function sb(act,v,cur,label){return '<button data-act="'+act+'" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+label+'</button>'}
+prefCard=function(){
+  return '<div class="card"><h2>Мова · Язык · Language</h2>'+
+    '<div class="seg" role="group" aria-label="Мова · Язык · Language">'+sb("setlang","uk",LANG,"Українська")+sb("setlang","ru",LANG,"Русский")+sb("setlang","en",LANG,"English")+'</div>'+
+    '<h2 style="margin-top:14px">Тема</h2>'+
+    '<div class="seg" role="group" aria-label="Тема">'+sb("settheme","system",THEME,"Системна")+sb("settheme","light",THEME,"Світла")+sb("settheme","dark",THEME,"Темна")+'</div>'+
+    '<div class="muted small" style="margin-top:8px">Системна тема повторює налаштування телефона.</div></div>';
+};
+SCAN.setlang=function(d){
+  var l=d.v;if(l!=="uk"&&l!=="ru"&&l!=="en")return;
+  try{readProfile()}catch(e){}
+  LANG=l;sv("forma:lang",l);apply();render();
+};
+SCAN.settheme=function(d){
+  var t=d.v;if(t!=="system"&&t!=="light"&&t!=="dark")return;
+  try{readProfile()}catch(e){}
+  THEME=t;sv("forma:theme",t);applyTheme();render();
+};
+apply();
 })();
 </script>
 <script>
