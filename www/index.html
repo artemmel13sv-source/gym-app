@@ -135,6 +135,25 @@ label.btn{flex-direction:row;align-items:center;justify-content:center;gap:8px;f
 .dlist{max-height:40vh;overflow:auto;overscroll-behavior:contain}
 body{overflow-wrap:anywhere}
 .item .t,.row>div{min-width:0}
+.datebar{gap:6px}
+.dpick{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:2px 0;border-radius:10px;cursor:pointer;font-size:15px;color:var(--fg)}
+.dpick .small{font-size:12.5px}
+.dpick:active{background:var(--soft)}
+.dpick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0;cursor:pointer}
+.wcard{position:relative}
+.wmain{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:10px}
+.wdots{flex:none;margin:-6px -6px 0 0}
+.wback{position:fixed;inset:0;z-index:40;background:transparent;border:0;padding:0}
+.wmenu{position:absolute;right:10px;top:46px;min-width:190px;max-width:calc(100% - 20px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px;z-index:41;display:flex;flex-direction:column}
+.wmenu button{border:0;background:transparent;text-align:left;padding:12px 14px;border-radius:8px;min-height:44px;font:inherit;color:var(--fg)}
+.wmenu button:active{background:var(--soft)}
+.wmenu .danger{color:var(--warn)}
+.hrow{width:100%;text-align:left;background:transparent;border-left:0;border-right:0;border-bottom:0;font:inherit;color:inherit;padding-left:0;padding-right:0}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;min-height:52px;padding:0 28px;border-radius:99px;font-size:16px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.fab:active{opacity:.85}
+body:has(.fab) .toast{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+.actbox{display:flex;flex-direction:column;gap:8px}
+.seg8{grid-auto-columns:1fr}.seg7 button{padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
@@ -172,6 +191,25 @@ function norm(o){var f=fresh();
   if(o.custom!==undefined&&!Array.isArray(o.custom))o.custom=[];
   return o}
 function recHtml(c){return '<div class="muted small">Рекомендація (формула Міффліна — Сан-Жеора)</div><div class="num" style="font-size:20px">'+c.kcal+' ккал</div><div class="muted small">Б '+c.pro+' · Ж '+c.fat+' · В '+c.carb+' г · базовий обмін '+c.bmr+'</div>'}
+var ACTF=[1.2,1.3,1.375,1.45,1.5,1.55,1.65,1.725],PRESET=[[],[2],[0,3],[0,2,4],[0,1,3,4],[0,1,2,3,4],[0,1,2,3,4,5],[0,1,2,3,4,5,6]],DAYN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
+function wdays(p){
+  if(Array.isArray(p.wd)){var u=[];p.wd.forEach(function(x){x=+x;if(x>=0&&x<=6&&x%1===0&&u.indexOf(x)<0)u.push(x)});return u.sort(function(a,b){return a-b})}
+  var b=0,m=9;ACTF.forEach(function(f,i){var d=Math.abs(f-p.act);if(d<m){m=d;b=i}});return PRESET[b].slice();
+}
+function actBox(p){
+  var wd=wdays(p),f=ACTF[wd.length],i,n='',d='';
+  for(i=0;i<=7;i++)n+='<button data-act="actn" data-v="'+i+'" aria-pressed="'+(wd.length===i)+'">'+i+'</button>';
+  for(i=0;i<7;i++)d+='<button data-act="actd" data-v="'+i+'" aria-pressed="'+(wd.indexOf(i)>=0)+'">'+DAYN[i]+'</button>';
+  return '<div id="actbox" class="actbox"><div class="row between"><b>Активність</b><span class="muted small">Тренувань на тиждень: <span class="num">'+wd.length+'</span></span></div>'+
+    '<div class="seg seg8" role="group" aria-label="Кількість тренувань на тиждень">'+n+'</div>'+
+    '<div class="muted small">Дні тижня</div><div class="seg seg7" role="group" aria-label="Дні тижня">'+d+'</div>'+
+    '<div class="muted small">Коефіцієнт активності: <span class="num">×'+f+'</span></div></div>'}
+function dateBar(d,a,mx){
+  var y=parse(d).getFullYear(),yy=y!==parse(TODAY).getFullYear()?" "+y:"";
+  return '<div class="row between datebar"><button class="ico" data-act="'+a+'" data-v="-1" aria-label="Попередній день">←</button>'+
+    '<label class="dpick"><b>'+dlabel(d)+'</b><span class="muted small">'+dshort(d)+yy+'</span><input type="date" data-dp="'+a+'" value="'+d+'"'+(mx?' max="'+mx+'"':' min="2000-01-01" max="2100-12-31"')+' aria-label="Обрати дату"></label>'+
+    '<button class="ico" data-act="'+a+'" data-v="1" aria-label="Наступний день"'+(mx&&d>=mx?' disabled style="opacity:.3"':'')+'>→</button></div>'+
+    (d!==TODAY?'<button class="btn sm ghost" data-act="'+a+'" data-v="today">До сьогодні</button>':'')}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
 function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
@@ -198,7 +236,7 @@ var S=fresh();
 var BADLOAD=false;
 try{var raw=localStorage.getItem(LS);if(raw){S=norm(Object.assign(fresh(),JSON.parse(raw)))}}catch(e){BADLOAD=true;try{localStorage.setItem("forma:corrupt",raw)}catch(x){}}
 var firstRun=!S.t&&!Object.keys(S.meals).length&&!S.wk.length;
-var cur=TODAY,tab="today",editing=null;
+var cur=TODAY,tab="today",editing=null,wcur=TODAY,wmenu=null;
 
 function save(){
   S.t=Date.now();
@@ -254,7 +292,7 @@ function vToday(){
   h+=(window.waterCard?waterCard(TODAY):"");
   h+='<div class="card"><h2>Тренування</h2>';
   if(w)h+='<div class="row between"><div><b>'+nm(w.n)+'</b><div class="muted small">'+w.ex.length+' вправ, '+setsCount(w)+' підходів, '+r0(dispW(vol(w)))+' '+wU()+' об’єм</div></div><button class="btn sm" data-act="openwk" data-id="'+w.id+'">Відкрити</button></div>';
-  else h+='<div class="muted small">Сьогодні ще немає запису.</div><button class="btn pri" data-act="newwk">Почати тренування</button>';
+  else h+='<div class="muted small">Сьогодні ще немає запису.</div><button class="btn pri" data-act="newwk" data-d="'+TODAY+'">Почати тренування</button>';
   h+='</div><div class="card"><h2>Вага</h2><div class="row"><div class="grow"><input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="'+wU()+'" value="'+(S.wt[TODAY]?r1(dispW(S.wt[TODAY])):"")+'" aria-label="Вага сьогодні, '+wU()+'"></div><button class="btn" data-act="savew">Записати</button></div>'+
     '<div class="muted small">'+(lw?'Останній запис: '+r1(dispW(lw))+' '+wU():'Записів ще немає')+'</div></div>';
   return h;
@@ -262,9 +300,7 @@ function vToday(){
 
 function vFood(){
   var t=totals(cur),p=S.p;
-  var h='<div class="top"><h1>Їжа</h1></div><div class="card"><div class="row between"><button class="ico" data-act="day" data-v="-1" aria-label="Попередній день">←</button>'+
-    '<div style="text-align:center"><b>'+dlabel(cur)+'</b><div class="muted small">'+dshort(cur)+'</div></div>'+
-    '<button class="ico" data-act="day" data-v="1" aria-label="Наступний день"'+(cur>=TODAY?' disabled style="opacity:.3"':'')+'>→</button></div>'+
+  var h='<div class="top"><h1>Їжа</h1></div><div class="card">'+dateBar(cur,"day",TODAY)+
     '<div class="grid3 small"><div><span class="muted">Ккал</span><div class="num">'+r0(t.kcal)+'<span class="muted"> / '+p.kcal+'</span></div></div>'+
     '<div><span class="muted">Б / Ж / В</span><div class="num">'+r0(t.p)+' / '+r0(t.f)+' / '+r0(t.c)+'</div></div><div><span class="muted">Лишилось</span><div class="num">'+r0(p.kcal-t.kcal)+'</div></div></div></div>';
   h+=(window.waterCard?waterCard(cur):"");
@@ -300,15 +336,26 @@ function toast(m){document.querySelectorAll(".toast").forEach(function(o){o.remo
 <script>
 /* ---------- Тренування ---------- */
 function wkById(id){return S.wk.filter(function(x){return x.id===id})[0]}
+function wCard(w){
+  var open=wmenu===w.id;
+  return '<div class="card wcard"><div class="row" style="align-items:flex-start;gap:4px"><button class="wmain" data-act="openwk" data-id="'+w.id+'"><b>'+nm(w.n)+'</b>'+
+    '<div class="muted small">'+w.ex.map(function(e){return nm(e.n)}).join(", ")+'</div><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></button>'+
+    '<button class="ico wdots" data-act="wkmenu" data-id="'+w.id+'" aria-label="Меню тренування" aria-haspopup="menu" aria-expanded="'+open+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>'+
+    (open?'<button class="wback" data-act="wkmenuclose" aria-label="Закрити меню" tabindex="-1"></button><div class="wmenu" role="menu"><button role="menuitem" data-act="wkrename" data-id="'+w.id+'">Змінити назву</button><button role="menuitem" class="danger" data-act="wkdel" data-id="'+w.id+'">Видалити</button></div>':'')+'</div>';
+}
 function vWork(){
   if(editing){var w=wkById(editing);if(w)return vEdit(w);editing=null}
-  var h='<div class="top"><h1>Тренування</h1><button class="btn pri sm" data-act="newwk">+ Нове</button></div>';
-  var list=S.wk.slice().sort(function(a,b){return a.d<b.d?1:-1});
-  if(!list.length)h+='<div class="card"><b>Журнал порожній</b><div class="muted small">Запишіть вправи, підходи, повтори й вагу. Тут з’явиться історія та об’єм.</div></div>';
-  list.forEach(function(w){
-    h+='<button class="card" style="text-align:left;width:100%" data-act="openwk" data-id="'+w.id+'"><div class="row between"><b>'+nm(w.n)+'</b><span class="muted small">'+dshort(w.d)+'</span></div>'+
-      '<div class="muted small">'+w.ex.map(function(e){return nm(e.n)}).join(", ")+'</div><div class="row small"><span class="pill">'+setsCount(w)+' підходів</span><span class="pill">'+r0(dispW(vol(w)))+' '+wU()+' об’єм</span></div></button>'});
-  return h;
+  var h='<div class="top"><h1>Тренування</h1></div><div class="card">'+dateBar(wcur,"wday")+'</div>';
+  var list=S.wk.filter(function(x){return x.d===wcur});
+  if(!S.wk.length)h+='<div class="card"><b>Журнал порожній</b><div class="muted small">Запишіть вправи, підходи, повтори й вагу. Тут з’явиться історія та об’єм.</div></div>';
+  else if(!list.length)h+='<div class="card"><b>На цей день тренувань немає</b><div class="muted small">Натисніть «+ Нове», щоб записати вправи, підходи, повтори й вагу за цей день.</div></div>';
+  list.forEach(function(w){h+=wCard(w)});
+  var other={};S.wk.forEach(function(x){if(x.d!==wcur)(other[x.d]=other[x.d]||[]).push(x)});
+  var ds=Object.keys(other).sort().reverse().slice(0,10);
+  if(ds.length){h+='<div class="card"><h2>Історія</h2>'+ds.map(function(d){
+    var sc=other[d].reduce(function(a,x){return a+setsCount(x)},0);
+    return '<button class="item hrow" data-act="wgo" data-v="'+d+'"><div class="t"><b>'+dlabel(d)+'</b><span class="muted small">'+other[d].map(function(x){return nm(x.n)}).join(", ")+'</span></div><span class="pill">'+sc+' підходів</span></button>'}).join("")+'</div>'}
+  return h+'<div style="height:64px" aria-hidden="true"></div><button class="btn pri fab" data-act="newwk">+ Нове</button>';
 }
 function vEdit(w){
   var h='<div class="top"><button class="btn sm ghost" data-act="back">← Назад</button><span class="muted small">'+dlabel(w.d)+'</span></div>'+
@@ -380,14 +427,14 @@ function vMe(){
   var p=S.p,c=calcGoal(p);
   var h='<div class="top"><h1>Цілі</h1></div>'+(window.prefCard?prefCard():"")+unitsCard()+'<div class="card"><h2>Про вас</h2><div class="seg" role="group" aria-label="Стать"><button data-act="sex" data-v="m" aria-pressed="'+(p.sex==="m")+'">Чоловік</button><button data-act="sex" data-v="f" aria-pressed="'+(p.sex==="f")+'">Жінка</button></div>'+
     bodyFields(p)+
-    '<label>Активність<select id="pact">'+ACT.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===p.act?' selected':'')+'>'+a[1]+'</option>'}).join("")+'</select></label>'+
+    actBox(p)+
     '<label>Мета<select id="pg">'+Object.keys(GOALS).map(function(k){return '<option value="'+k+'"'+(k===p.goal?' selected':'')+'>'+GOALS[k][0]+'</option>'}).join("")+'</select></label>'+
     '<div class="card" style="background:var(--bg)"><div id="rec">'+recHtml(c)+'</div></div>'+
     '<button class="btn pri" data-act="calc">Застосувати рекомендацію</button></div>';
   h+='<div class="card"><h2>Мої цілі на день</h2><div class="grid2"><label>Ккал<input id="gk" type="number" inputmode="numeric" value="'+p.kcal+'"></label><label>Білки, г<input id="gp2" type="number" inputmode="numeric" value="'+p.pro+'"></label><label>Жири, г<input id="gf" type="number" inputmode="numeric" value="'+p.fat+'"></label><label>Вуглеводи, г<input id="gc" type="number" inputmode="numeric" value="'+p.carb+'"></label></div><button class="btn" data-act="savegoal">Зберегти цілі</button></div>';
   h+=(window.waterGoalCard?waterGoalCard():"");
   h+=scanCard()+bcCard();
-  h+='<div class="card"><h2>Дані</h2><div class="muted small">Записи зберігаються лише в цьому застосунку на телефоні. Якщо видалити застосунок, вони зникнуть, тому час від часу зберігайте копію.</div><div class="row wrap"><button class="btn sm" data-act="exportdata">Зберегти копію</button><label class="btn sm" for="imp">Відновити з копії</label></div><div class="row wrap"><button class="btn sm" data-act="demo">Показати приклад</button><button class="btn sm danger" data-act="clear">Видалити все</button></div>'+((window.hasPrev&&hasPrev())?'<div class="row wrap"><button class="btn sm" data-act="restoreprev">Повернути попередні дані</button></div>':"")+'</div>';
+  h+='<div class="card"><h2>Дані</h2><div class="muted small">Записи зберігаються в цьому застосунку. Якщо на телефоні увімкнено резервне копіювання Google, Android сам зберігає їх і повертає після перевстановлення. Для надійності час від часу зберігайте й власну копію.</div><div class="row wrap"><button class="btn sm" data-act="exportdata">Зберегти копію</button><label class="btn sm" for="imp">Відновити з копії</label></div><div class="row wrap"><button class="btn sm" data-act="demo">Показати приклад</button><button class="btn sm danger" data-act="clear">Видалити все</button></div>'+((window.hasPrev&&hasPrev())?'<div class="row wrap"><button class="btn sm" data-act="restoreprev">Повернути попередні дані</button></div>':"")+'</div>';
   return h;
 }
 </script>
@@ -412,9 +459,10 @@ function addEx(n){var w=wkById(editing);if(!w||!n)return;var s=lastSets(n);w.ex.
 function act(a,d,b,e){
   var w;
   switch(a){
-  case "tab":tab=d.v;editing=null;render();window.scrollTo(0,0);break;
+  case "tab":tab=d.v;editing=null;wmenu=null;render();window.scrollTo(0,0);break;
   case "goadd":tab="food";cur=TODAY;render();window.scrollTo(0,0);break;
-  case "day":var n=addDays(cur,+d.v);if(n<=TODAY){cur=n;render()}break;
+  case "day":var n=d.v==="today"?TODAY:addDays(cur,+d.v);if(n<=TODAY){cur=n;render()}break;
+  case "wday":wcur=d.v==="today"?TODAY:addDays(wcur,+d.v);wmenu=null;render();break;
   case "add":sh={meal:d.v,mode:"search"};openSheet();var f=$("#fs");if(f)f.focus();break;
   case "custom":sh.mode="custom";openSheet();break;
   case "savecustom":
@@ -428,8 +476,8 @@ function act(a,d,b,e){
     save();closeSheet();render();toast("Додано");break;
   case "delfood":S.meals[cur]=dayMeals(cur).filter(function(x){return x.id!==d.id});save();render();break;
   case "closesheet":if(b.classList.contains("sheet-bg")&&e.target!==b)break;closeSheet();break;
-  case "newwk":w={id:uid(),d:TODAY,n:"Тренування "+dshort(TODAY),ex:[]};S.wk.push(w);editing=w.id;tab="work";save();render();window.scrollTo(0,0);break;
-  case "openwk":editing=d.id;tab="work";render();window.scrollTo(0,0);break;
+  case "newwk":var nd=(d&&/^\d{4}-\d{2}-\d{2}$/.test(d.d||""))?d.d:wcur;w={id:uid(),d:nd,n:"Тренування "+dshort(nd),ex:[]};S.wk.push(w);wcur=nd;wmenu=null;editing=w.id;tab="work";save();render();window.scrollTo(0,0);break;
+  case "openwk":var ow=wkById(d.id);if(ow)wcur=ow.d;wmenu=null;editing=d.id;tab="work";render();window.scrollTo(0,0);break;
   case "back":editing=null;render();break;
   case "delwk":var dw=wkById(editing);if(dw&&dw.ex.length&&wkArm!==editing){wkArm=editing;b.textContent="Натисніть ще раз, щоб видалити";setTimeout(function(){if(wkArm===editing){wkArm=null;if(b.isConnected)b.textContent="Видалити тренування"}},4000);break}wkArm=null;S.wk=S.wk.filter(function(x){return x.id!==editing});editing=null;save();render();break;
   case "pickex":addEx(EXS[+d.v]);break;
@@ -1514,7 +1562,7 @@ function updProfile(){
 }
 function refreshDay(){
   var n=iso(new Date());if(n===TODAY)return;
-  var w=cur===TODAY;TODAY=n;if(w)cur=n;render();
+  var w=cur===TODAY,ww=wcur===TODAY;TODAY=n;if(w)cur=n;if(ww)wcur=n;render();
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshDay()});
 window.addEventListener("focus",refreshDay);
@@ -1525,6 +1573,104 @@ setInterval(refreshDay,30000);
 var _sd3=seedDemo;
 seedDemo=function(){_sd3();S.dsig=sig();save()};
 if(typeof BADLOAD!=="undefined"&&BADLOAD)setTimeout(function(){toast("Не вдалося прочитати збережені дані. Їх копію збережено окремо.")},700);
+</script>
+<script>
+/* ---------- Тренування: дати, меню картки, активність ---------- */
+function shiftDay(n){
+  if(tab==="food"){var x=addDays(cur,n);if(x<=TODAY){cur=x;render()}}
+  else if(tab==="work"&&!editing){wcur=addDays(wcur,n);wmenu=null;render()}
+}
+(function(){
+  var sx=0,sy=0,st=0,ok=false;
+  document.addEventListener("touchstart",function(e){
+    ok=false;
+    if(e.touches.length!==1||sh||wmenu||!(tab==="food"||(tab==="work"&&!editing)))return;
+    var t=e.target;if(t&&t.closest&&t.closest("input,select,textarea,#layer,.wmenu,.dlist"))return;
+    sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();ok=true;
+  },{passive:true});
+  document.addEventListener("touchend",function(e){
+    if(!ok)return;ok=false;
+    var c=e.changedTouches&&e.changedTouches[0];if(!c||sh||wmenu)return;
+    var dx=c.clientX-sx,dy=c.clientY-sy;
+    if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-st<800)shiftDay(dx<0?1:-1);
+  },{passive:true});
+  document.addEventListener("touchcancel",function(){ok=false},{passive:true});
+})();
+document.addEventListener("change",function(e){
+  var t=e.target;if(!t||!t.dataset||!t.dataset.dp)return;
+  var v=t.value,y=+String(v).slice(0,4);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||y<2000||y>2100){render();return}
+  if(t.dataset.dp==="day")cur=v>TODAY?TODAY:v;else{wcur=v;wmenu=null}
+  render();
+});
+SCAN.wgo=function(d){if(/^\d{4}-\d{2}-\d{2}$/.test(d.v)){wcur=d.v;wmenu=null;render();window.scrollTo(0,0)}};
+SCAN.wkmenu=function(d){wmenu=(wmenu===d.id)?null:d.id;render()};
+SCAN.wkmenuclose=function(){wmenu=null;render()};
+SCAN.wkrename=function(d){
+  var w=wkById(d.id);if(!w)return;wmenu=null;render();
+  sh={mode:"wren",id:w.id};
+  fxShell('<h2>Змінити назву</h2><label>Назва<input id="rnv" type="text" maxlength="80" value="'+esc(w.n)+'"></label>'+
+    '<button class="btn pri" data-act="wkrensave">Зберегти</button><button class="btn" data-act="closesheet">Скасувати</button>');
+  var i=$("#rnv");if(i){i.focus();i.select()}
+};
+SCAN.wkrensave=function(){
+  if(!sh||sh.mode!=="wren")return;
+  var i=$("#rnv"),v=i?i.value.trim():"";
+  if(!v){toast("Введіть назву");return}
+  var w=wkById(sh.id);if(w){w.n=v.slice(0,80);save()}
+  closeSheet();render();toast("Назву змінено");
+};
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="rnv"){e.preventDefault();SCAN.wkrensave()}});
+SCAN.wkdel=function(d){
+  var w=wkById(d.id);if(!w)return;wmenu=null;render();
+  sh={mode:"wdel",id:w.id};
+  fxShell('<h2>Видалити тренування?</h2><div><b>'+nm(w.n)+'</b></div><div class="muted small">'+w.ex.length+' вправ, '+setsCount(w)+' підходів</div>'+
+    '<div class="muted small">Цю дію неможливо скасувати.</div>'+
+    '<button class="btn danger" data-act="wkdelyes">Видалити</button><button class="btn" data-act="closesheet">Скасувати</button>');
+};
+SCAN.wkdelyes=function(){
+  if(!sh||sh.mode!=="wdel")return;
+  var id=sh.id;S.wk=S.wk.filter(function(x){return x.id!==id});if(editing===id)editing=null;
+  save();closeSheet();wmenu=null;render();toast("Тренування видалено");
+};
+/* ---- активність ---- */
+function updAct(){var e=$("#actbox");if(e)e.outerHTML=actBox(S.p)}
+function actSet(a){
+  readProfile();S.p.wd=a;S.p.act=ACTF[a.length];save();updAct();updProfile();
+}
+SCAN.actn=function(d){var n=+d.v;if(n>=0&&n<=7)actSet(PRESET[n].slice())};
+SCAN.actd=function(d){
+  var i=+d.v;if(!(i>=0&&i<=6))return;
+  var a=wdays(S.p).slice(),k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);
+  a.sort(function(x,y){return x-y});actSet(a);
+};
+</script>
+<script>
+/* ---------- Резервна копія Google (Android Auto Backup) ---------- */
+(function(){
+  var C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.Preferences;
+  if(!C||!C.isNativePlatform||!C.isNativePlatform()||!P||!P.set||!P.get)return;
+  var KEYS=["forma:v1","forma:lang","forma:theme"],tm=null;
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function mirror(){
+    if(tm){clearTimeout(tm);tm=null}
+    KEYS.forEach(function(k){var v=ls(k);if(v!==null){try{P.set({key:k,value:v}).catch(function(){})}catch(e){}}});
+  }
+  window.gbMirror=mirror;
+  var _save=save;save=function(){_save.apply(this,arguments);if(tm)clearTimeout(tm);tm=setTimeout(mirror,1500)};
+  document.addEventListener("visibilitychange",function(){if(document.hidden)mirror()});
+  window.addEventListener("pagehide",mirror);
+  if(ls("forma:gbmsg")){try{localStorage.removeItem("forma:gbmsg")}catch(e){}setTimeout(function(){toast("Дані відновлено з резервної копії Google")},800)}
+  if(ls("forma:v1")!==null){mirror();return}
+  /* даних у застосунку немає: можливо, його перевстановили, і Android повернув копію */
+  Promise.all(KEYS.map(function(k){return P.get({key:k}).catch(function(){return null})})).then(function(rs){
+    var v=rs[0]&&rs[0].value;if(!v||ls("forma:v1")!==null)return;
+    try{var o=JSON.parse(v);if(!o||typeof o!=="object")return}catch(e){return}
+    try{if(sessionStorage.getItem("forma:gbtry"))return;sessionStorage.setItem("forma:gbtry","1")}catch(e){}
+    try{KEYS.forEach(function(k,i){var x=rs[i]&&rs[i].value;if(x!=null)localStorage.setItem(k,x)});localStorage.setItem("forma:gbmsg","1")}catch(e){return}
+    location.reload();
+  });
+})();
 </script>
 <script>
 /* ---------- Мова й тема ---------- */
@@ -2041,7 +2187,33 @@ var D=[
 ["Немає попередніх даних","Нет прежних данных","No previous data"],
 ["Перевірте вагу: значення поза межами","Проверьте вес: значение вне допустимых пределов","Check the weight: the value is out of range"],
 ["Перевірте цілі: значення поза межами","Проверьте цели: значения вне допустимых пределов","Check the goals: the values are out of range"],
-["Не вдалося прочитати збережені дані. Їх копію збережено окремо.","Не удалось прочитать сохранённые данные. Их копия сохранена отдельно.","Couldn't read the saved data. A copy of it was kept separately."]
+["Не вдалося прочитати збережені дані. Їх копію збережено окремо.","Не удалось прочитать сохранённые данные. Их копия сохранена отдельно.","Couldn't read the saved data. A copy of it was kept separately."],
+["Обрати дату","Выбрать дату","Pick a date"],
+["До сьогодні","К сегодняшнему дню","Back to today"],
+["На цей день тренувань немає","На этот день тренировок нет","No workouts on this day"],
+["Натисніть «+ Нове», щоб записати вправи, підходи, повтори й вагу за цей день.","Нажмите «+ Новая», чтобы записать упражнения, подходы, повторы и вес за этот день.","Tap “+ New” to log exercises, sets, reps and weight for this day."],
+["Історія","История","History"],
+["Меню тренування","Меню тренировки","Workout menu"],
+["Закрити меню","Закрыть меню","Close menu"],
+["Змінити назву","Изменить название","Rename"],
+["Введіть назву","Введите название","Enter a name"],
+["Назву змінено","Название изменено","Renamed"],
+["Видалити тренування?","Удалить тренировку?","Delete workout?"],
+["Цю дію неможливо скасувати.","Это действие нельзя отменить.","This can’t be undone."],
+["Тренування видалено","Тренировка удалена","Workout deleted"],
+["Тренувань на тиждень:","Тренировок в неделю:","Workouts per week:"],
+["Кількість тренувань на тиждень","Количество тренировок в неделю","Workouts per week"],
+["Дні тижня","Дни недели","Days of the week"],
+["Коефіцієнт активності:","Коэффициент активности:","Activity factor:"],
+["Пн","Пн","Mon"],
+["Вт","Вт","Tue"],
+["Ср","Ср","Wed"],
+["Чт","Чт","Thu"],
+["Пт","Пт","Fri"],
+["Сб","Сб","Sat"],
+["Нд","Вс","Sun"],
+["Записи зберігаються в цьому застосунку. Якщо на телефоні увімкнено резервне копіювання Google, Android сам зберігає їх і повертає після перевстановлення. Для надійності час від часу зберігайте й власну копію.","Записи хранятся в этом приложении. Если на телефоне включено резервное копирование Google, Android сам сохраняет их и возвращает после переустановки. Для надёжности время от времени сохраняйте и собственную копию.","Entries are stored in this app. If Google backup is turned on for your phone, Android saves them and brings them back after a reinstall. To be safe, also save your own backup from time to time."],
+["Дані відновлено з резервної копії Google","Данные восстановлены из резервной копии Google","Data restored from Google backup"]
 ];
 var CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 function nz(s){return s.replace(/[’ʼ]/g,"'")}
@@ -2165,6 +2337,7 @@ apply();
   var C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(!A||!A.addListener)return;
   A.addListener("backButton",function(){
     if(sh){if(sh.mode==="bc"&&sh.b&&["found","err","man","wait","pho"].indexOf(sh.b.st)>=0){SCAN.bcrescan();return}closeSheet();return}
+    if(wmenu){wmenu=null;render();return}
     if(tab==="work"&&editing){editing=null;render();return}
     if(tab!=="today"){tab="today";editing=null;render();window.scrollTo(0,0);return}
     A.exitApp();
