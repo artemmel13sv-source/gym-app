@@ -29,12 +29,18 @@ jobs:
       - name: Створити Android-проєкт
         run: npx cap add android
 
-      - name: Іконки, колір, дозвіл камери та підпис
+      - name: Іконки, колір, дозвіл камери, резервна копія Google та підпис
         run: |
           cp -r resources/android-res/. android/app/src/main/res/
           find android/app/src/main/res -name 'splash.png' -exec cp resources/splash.png {} \;
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' android/app/src/main/AndroidManifest.xml
           grep -c 'permission.CAMERA' android/app/src/main/AndroidManifest.xml
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/ android:fullBackupContent="[^"]*"//; s/ android:dataExtractionRules="[^"]*"//; s/android:allowBackup="false"/android:allowBackup="true"/' $M
+          grep -q 'android:allowBackup="true"' $M || sed -i 's#<application#<application android:allowBackup="true"#' $M
+          sed -i 's#<application#<application android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules"#' $M
+          grep -c 'android:allowBackup="true"' $M
+          grep -c 'data_extraction_rules' $M
           mkdir -p ~/.android
           cp resources/debug.keystore ~/.android/debug.keystore
 
