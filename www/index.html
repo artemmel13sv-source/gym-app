@@ -342,6 +342,13 @@ label.lrow{flex-direction:row;gap:12px;font-size:15px;color:var(--fg)}
 .opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
 .opt .i{color:var(--acc)}
 </style>
+<style>
+/* ---------- Їжа зі слів ---------- */
+textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:84px;width:100%;min-width:0;resize:vertical;line-height:1.4}
+.addways .bigb{flex-direction:column;gap:4px;min-height:68px;padding:8px 4px;font-size:13.5px;text-align:center;line-height:1.2}
+.txtq{border:1px dashed var(--line);border-radius:12px;margin:6px 0;padding:8px 12px;min-height:54px}
+.txtq:first-child{border-top:1px dashed var(--line)}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -349,7 +356,7 @@ label.lrow{flex-direction:row;gap:12px;font-size:15px;color:var(--fg)}
 <div id="layer"></div>
 <script>
 /* ---------- Іконки Lucide (lucide.dev, ліцензія ISC, див. licenses) і відмінки ---------- */
-var ICS={"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","scale":"<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10\"/><path d=\"M12 3v18\"/><path d=\"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","cup-soda":"<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/><path d=\"M5 8h14\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/><path d=\"m12 8 1-6h2\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","soup":"<path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/><path d=\"M7 21h10\"/><path d=\"M19.5 12 22 6\"/><path d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/><path d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/><path d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/><path d=\"M10 2c1 .5 2 2 2 5\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","flask-conical":"<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","equal":"<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\"/><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","circle-minus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/>"};
+var ICS={"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","scale":"<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10\"/><path d=\"M12 3v18\"/><path d=\"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","cup-soda":"<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/><path d=\"M5 8h14\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/><path d=\"m12 8 1-6h2\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","soup":"<path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/><path d=\"M7 21h10\"/><path d=\"M19.5 12 22 6\"/><path d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/><path d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/><path d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/><path d=\"M10 2c1 .5 2 2 2 5\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","flask-conical":"<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","equal":"<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\"/><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","circle-minus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/>","message-square-text":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M13 8H7\"/><path d=\"M17 12H7\"/>"};
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(ICS[n]||"")+'</svg>'}
 function plU(n,a,b,c){n=Math.abs(n);var t=n%100,o=n%10;return (t>10&&t<15)?c:o===1?a:(o>1&&o<5)?b:c}
 function nSet(n){return n+" "+plU(n,"підхід","підходи","підходів")}
@@ -821,7 +828,7 @@ function cleanItems(r){
 }
 function errCopy(c){
   return {unauthorized:"Ключ Gemini не підійшов або немає доступу. Введіть його ще раз.",rate_limited:"Вичерпано безкоштовний ліміт Gemini. Спробуйте пізніше.",
-    no_model:"Gemini не знайшов цієї моделі. Змініть її у «Цілі» → «Розпізнавання їжі».",blocked:"Gemini не став обробляти це фото. Спробуйте інше.",
+    no_model:"Gemini не знайшов цієї моделі. Змініть її: «Цілі» → ⚙ → «Фото страви (Gemini)».",blocked:"Gemini не став обробляти це фото. Спробуйте інше.",
     too_large:"Фото завелике. Оберіть інше.",bad_image:"Не вдалося прочитати фото. Оберіть інше.",network:"Немає зʼєднання з інтернетом.",
     parse:"Не вдалося розібрати відповідь. Спробуйте ще раз."}[c]||"Не вийшло розпізнати. Спробуйте ще раз.";
 }
@@ -2387,12 +2394,14 @@ vToday=function(){
     bar("Білки",t.p,p.pro,"var(--pro)")+bar("Жири",t.f,p.fat,"var(--fat)")+bar("Вуглеводи",t.c,p.carb,"var(--carb)")+
     '<div class="acts"><button class="btn pri grow" data-act="goadd">'+ic("plus")+'Додати їжу</button>'+
     '<button class="btn sq" data-act="tdcam" aria-label="Фото страви">'+ic("camera")+'</button>'+
-    '<button class="btn sq" data-act="tdbc" aria-label="Штрих-код">'+ic("scan-barcode")+'</button></div></div>';
+    '<button class="btn sq" data-act="tdbc" aria-label="Штрих-код">'+ic("scan-barcode")+'</button>'+
+    '<button class="btn sq" data-act="tdtxt" aria-label="Описати їжу словами">'+ic("message-square-text")+'</button></div></div>';
   h+=waterCard(TODAY)+todayWork()+todayWeight();
   return h;
 };
 SCAN.tdcam=function(){cur=TODAY;sh={meal:mealNow(),mode:"search"};SCAN.scan();SCAN.camfood()};
 SCAN.tdbc=function(){cur=TODAY;sh={meal:mealNow(),mode:"search"};SCAN.bcopen()};
+SCAN.tdtxt=function(){cur=TODAY;sh={meal:mealNow(),mode:"search"};SCAN.txtopen({})};
 SCAN.tdstart=function(d){wcur=TODAY;sh=null;SCAN.tplstart(d)};
 function exList(ex){
   var n=ex.map(function(e){return nm(e.n)});
@@ -2499,10 +2508,11 @@ function mealHead2(m,it,sum){
     '<div class="mtit"><h2>'+m[1]+'</h2><span class="muted small">'+(it.length?'Б '+r0(P)+' · Ж '+r0(F)+' · В '+r0(C):'Ще нічого не додано')+'</span></div>'+
     '<span class="kc"><span class="num">'+r0(sum)+'</span><span class="muted small"> ккал</span></span>'+
     '<button class="addc" data-act="add"'+dv+' aria-label="Додати: '+m[1]+'">'+ic("plus")+'</button>'+dots(k,"Меню: "+m[1])+
-    pmenu(k,[{a:"mphoto",i:"camera",t:"Сфотографувати страву",d:dv},{a:"mbc",i:"scan-barcode",t:"Сканувати штрих-код",d:dv},real?{a:"dishsave",i:"star",t:"Зберегти як страву",d:dv}:null])+'</div>';
+    pmenu(k,[{a:"mphoto",i:"camera",t:"Сфотографувати страву",d:dv},{a:"mbc",i:"scan-barcode",t:"Сканувати штрих-код",d:dv},{a:"mtxt",i:"message-square-text",t:"Описати словами",d:dv},real?{a:"dishsave",i:"star",t:"Зберегти як страву",d:dv}:null])+'</div>';
 }
 SCAN.mphoto=function(d){sh={meal:d.v,mode:"search"};SCAN.scan();SCAN.camfood()};
 SCAN.mbc=function(d){sh={meal:d.v,mode:"search"};SCAN.bcopen()};
+SCAN.mtxt=function(d){sh={meal:d.v,mode:"search"};SCAN.txtopen({})};
 window.mealRep=function(m){
   var d=mealSrc(m);if(!d)return '';
   var it=realItems(d,m),k=it.reduce(function(a,x){return a+x.kcal},0),nms=it.slice(0,3).map(function(x){return nm(x.n)}).join(", ")+(it.length>3?' · ще '+(it.length-3):'');
@@ -2642,7 +2652,7 @@ SCAN.wgsheet=function(){
 (function(){var _u=updProfile;updProfile=function(){_u();var e=$("#wgv");if(e&&window.WAT)e.textContent=WAT.fV(WAT.wgoal())}})();
 
 /* ================= «Налаштування» ================= */
-var VER="2026.12.08";
+var VER="2026.12.13";
 function lrow(a,x,n,c,name,v){return '<button class="lrow" data-act="'+a+'"'+x+'>'+tile(n,c,"sm")+'<span class="grow">'+name+'</span>'+(v?'<span class="v">'+v+'</span>':'')+ic("chevron-right","s ch")+'</button>'}
 function swm(t){return t?'<span class="swm" style="background:'+t[2]+'"><i style="background:'+t[3]+'"></i><b style="background:'+t[4]+'"></b></span>':''}
 function thName(){var T=(window.TPAL||[]).filter(function(t){return t[0]===THEME})[0];return T?swm(T)+'<span>'+T[1]+'</span>':''}
@@ -2700,6 +2710,106 @@ function renderSet(){
   };
 })();
 render();
+</script>
+<script>
+/* ---------- Їжа зі слів: опис надсилається в Google Gemini за вашим ключем ---------- */
+function txtPrompt(t){
+  var L={uk:"українською",ru:"російською",en:"англійською"}[LANG]||"українською";
+  return "Людина описала словами, що вона з'їла або випила:\n«"+t+"»\n\n"+
+  "Розбери опис на окремі продукти або страви. Для кожної визнач вагу в грамах: якщо вказано кількість (штуки, ложки, склянки, шматки, грами, мілілітри, унції) — переведи її в грами; "+
+  "якщо кількість не вказано — візьми звичайну порцію дорослої людини. Напої в мілілітрах рахуй як грами. "+
+  "Оціни поживність на 100 г з урахуванням способу приготування (смажене, з олією, з цукром тощо). Не вигадуй продуктів, яких немає в описі; воду без калорій не включай.\n\n"+
+  'Відповідай лише JSON такого вигляду: {"items":[{"name":"'+TR("Яйце варене")+'","grams":110,"kcal100":155,"p100":12.6,"fat100":10.6,"c100":1.1}],"note":"одне коротке речення про припущення, наприклад яку порцію взято"}. '+
+  "Назви й поле note пиши "+L+", не більше 12 позицій. Якщо в описі немає їжі чи напоїв, поверни {\"items\":[],\"note\":\"пояснення\"}.";
+}
+SCAN.txtopen=function(d){
+  stopCtl();
+  if(!sh)sh={meal:mealNow(),mode:"search"};
+  sh.mode="scan";sh.txt=true;sh.file=null;sh.thumb="";sh.items=null;sh.err="";sh.busy=false;sh.needPass=false;sh.note="";
+  sh.hint=(d&&d.q)||"";
+  renderScan();
+  var t=$("#stx");if(t&&!sh.hint){try{t.focus()}catch(e){}}
+};
+(function(){
+  var _r=renderScan;
+  renderScan=function(){
+    if(!sh||!sh.txt)return _r();
+    var h='<div class="sheet-bg" data-act="closesheet"><div class="sheet'+(document.querySelector("#layer .sheet")?' still':'')+'" role="dialog" aria-modal="true">'+shHead('Описати словами')+
+      '<div class="muted small">Напишіть, що і скільки ви з’їли, як розповіли б другу. Gemini розбере опис на продукти й приблизно порахує калорії та БЖВ.</div>'+
+      '<label>Що ви з’їли<textarea id="stx" rows="3" maxlength="500" placeholder="'+(imp()?'Наприклад: 2 яйця, тост із маслом, кава з молоком 8 oz':'Наприклад: 2 яйця, тост із маслом, кава з молоком 250 мл')+'"'+(sh.busy?' disabled':'')+'>'+esc(sh.hint||"")+'</textarea></label>'+
+      ((!getKey()||sh.needPass)&&!sh.busy?'<label>Ключ Gemini API<input id="skey" type="password" autocomplete="off" placeholder="Вставте ключ"></label><div class="muted small">Ключ береться в Google AI Studio (Get API key) і зберігається лише на цьому телефоні.</div>':'');
+    if(sh.busy)h+='<div class="row between"><span class="muted">Рахую…</span><button class="btn sm" data-act="stopscan">Зупинити</button></div>';
+    else h+='<button class="btn pri" data-act="runscan">'+(sh.items?'Порахувати ще раз':'Порахувати')+'</button>';
+    if(sh.err)h+='<div class="err">'+esc(sh.err)+'</div>';
+    if(sh.items&&!sh.items.length)h+='<div class="muted">В описі не знайшлося їжі.'+(sh.note?' '+esc(sh.note):'')+'</div>';
+    if(sh.items&&sh.items.length){
+      h+='<div>';sh.items.forEach(function(x,i){
+        h+='<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small"><span id="si'+i+'">'+r0(x.k*x.g/100)+'</span> ккал</span></div>'+
+          '<input class="gin" type="number" inputmode="decimal" data-sg="'+i+'" value="'+fmtG(x.g)+'" aria-label="Вага, '+gU()+': '+esc(x.n)+'"><span class="muted small">'+gU()+'</span>'+
+          '<button class="ico" data-act="scandel" data-v="'+i+'" aria-label="Прибрати">'+ic("x")+'</button></div>'});
+      h+='</div><div class="card" style="background:var(--bg)"><div class="row between" id="stot"></div></div>'+
+        (sh.note?'<div class="muted small">'+esc(sh.note)+'</div>':'')+
+        '<div class="muted small">Це приблизна оцінка за описом. Перевірте вагу порцій: вона найбільше впливає на результат.</div>'+
+        '<label>Додати до<select id="scm">'+MEALS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===sh.meal?' selected':'')+'>'+m[1]+'</option>'}).join("")+'</select></label>'+
+        '<button class="btn pri" data-act="scanadd">Додати в щоденник</button>';
+    }
+    h+='<button class="btn sm ghost" data-act="scanback">'+ic("arrow-left")+'До пошуку</button></div></div>';
+    $("#layer").innerHTML=h;scanSum();
+  };
+  var _run=SCAN.runscan;
+  SCAN.runscan=function(){return sh&&sh.txt?runTxt():_run()};
+  var _sb=SCAN.scanback;SCAN.scanback=function(){if(sh)sh.txt=false;_sb()};
+  var _sc=SCAN.scan;SCAN.scan=function(){if(sh)sh.txt=false;_sc()};
+})();
+async function runTxt(){
+  if(!sh||sh.busy)return;
+  var tx=($("#stx")||{}).value;if(tx!==undefined)sh.hint=tx;
+  var t=String(sh.hint||"").trim();
+  if(t.length<2){sh.err="Напишіть, що ви з’їли.";renderScan();return}
+  var kv=($("#skey")||{}).value;
+  if(kv){kv=kv.trim();if(!validKey(kv)){sh.needPass=true;sh.err="Це не схоже на ключ Gemini API.";renderScan();return}setKey(kv)}
+  if(!getKey()){sh.needPass=true;sh.err="Введіть ключ Gemini API.";renderScan();return}
+  sh.busy=true;sh.err="";sh.items=null;sh.needPass=false;renderScan();
+  var my=new AbortController();ctl=my;
+  try{
+    var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(getModel())+":generateContent",{method:"POST",signal:my.signal,
+      headers:{"content-type":"application/json","x-goog-api-key":getKey()},
+      body:JSON.stringify({contents:[{parts:[{text:txtPrompt(t.slice(0,500))}]}],generationConfig:{responseMimeType:"application/json",temperature:0.2}})});
+    var j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){var em=String(j&&j.error&&j.error.message||""),st=String(j&&j.error&&j.error.status||"");
+      throw {code:((r.status===400&&/api key/i.test(em))||r.status===401||r.status===403)?"unauthorized":r.status===404?"no_model":(r.status===429||st==="RESOURCE_EXHAUSTED")?"rate_limited":"server"}}
+    if(my.signal.aborted||!sh)return;
+    var cand=j&&j.candidates&&j.candidates[0];
+    if(!cand)throw {code:(j&&j.promptFeedback&&j.promptFeedback.blockReason)?"blocked":"parse"};
+    var txt=((cand.content&&cand.content.parts)||[]).map(function(c){return c.text||""}).join("");
+    var parsed=pickJson(txt);if(!parsed||!Array.isArray(parsed.items))throw {code:"parse"};
+    sh.items=cleanItems({items:parsed.items.slice(0,12)});
+    if(parsed.items.length>8)sh.items=sh.items.concat(cleanItems({items:parsed.items.slice(8,12)}));
+    sh.note=String(parsed.note||"").slice(0,200);
+  }catch(e){
+    if(my.signal.aborted||(e&&e.name==="AbortError"))return;
+    var code=(e&&e.code)||"network";
+    if(code==="unauthorized"){setKey("");if(sh)sh.needPass=true}
+    if(sh)sh.err=code==="blocked"?"Gemini не став обробляти цей опис. Спробуйте написати інакше.":errCopy(code);
+  }finally{
+    if(ctl===my)ctl=null;
+    if(sh&&sh.mode==="scan"&&sh.txt&&!my.signal.aborted){sh.busy=false;renderScan()}
+  }
+}
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="stx"&&sh)sh.hint=t.value});
+document.addEventListener("keydown",function(e){var t=e.target;if(t&&t.id==="stx"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();runTxt()}});
+/* кнопка «Текстом» у вікні додавання і підказка в пошуку */
+scanBtn=function(){return '<div class="grid3 addways"><button class="btn bigb" data-act="scan">'+CAM+'<span>Фото страви</span></button><button class="btn bigb" data-act="bcopen">'+BCI+'<span>Штрих-код</span></button>'+
+  '<button class="btn bigb" data-act="txtopen">'+ic("message-square-text","snap")+'<span>Текстом</span></button></div>'};
+(function(){
+  var _fl=foodList;
+  foodList=function(q){
+    var r=_fl(q),t=String(q||"").trim();
+    if(t.length<3||/^\d+$/.test(t))return r;
+    var b='<button class="lrow txtq" data-act="txtopen" data-q="'+esc(t.slice(0,500))+'">'+tile("message-square-text","var(--acc)","sm")+'<span class="grow col2"><b>Порахувати зі слів</b><span class="muted small">«<span data-nt>'+esc(t.slice(0,80))+'</span>» · Gemini</span></span>'+ic("chevron-right","s ch")+'</button>';
+    return r.indexOf('Нічого не знайдено')>=0?b+r:r+b;
+  };
+})();
 </script>
 <script>
 /* ---------- Мова й тема ---------- */
@@ -3431,7 +3541,23 @@ var D=[
 ["Верх / Низ","Верх / Низ","Upper / Lower"],
 ["До пошуку","К поиску","Back to search"],
 ["До камери","К камере","Back to camera"],
-["До списку","К списку","Back to list"]
+["До списку","К списку","Back to list"],
+["Описати словами","Описать словами","Describe in words"],
+["Описати їжу словами","Описать еду словами","Describe food in words"],
+["Напишіть, що і скільки ви з’їли, як розповіли б другу. Gemini розбере опис на продукти й приблизно порахує калорії та БЖВ.","Напишите, что и сколько вы съели, как рассказали бы другу. Gemini разберёт описание на продукты и примерно посчитает калории и БЖУ.","Write what and how much you ate, as you would tell a friend. Gemini splits it into foods and estimates calories, protein, fat and carbs."],
+["Що ви з’їли","Что вы съели","What you ate"],
+["Наприклад: 2 яйця, тост із маслом, кава з молоком 250 мл","Например: 2 яйца, тост с маслом, кофе с молоком 250 мл","For example: 2 eggs, toast with butter, coffee with milk 250 ml"],
+["Наприклад: 2 яйця, тост із маслом, кава з молоком 8 oz","Например: 2 яйца, тост с маслом, кофе с молоком 8 oz","For example: 2 eggs, toast with butter, coffee with milk 8 oz"],
+["Рахую…","Считаю…","Calculating…"],
+["Порахувати ще раз","Посчитать ещё раз","Calculate again"],
+["Порахувати","Посчитать","Calculate"],
+["В описі не знайшлося їжі.","В описании не нашлось еды.","No food found in the description."],
+["Це приблизна оцінка за описом. Перевірте вагу порцій: вона найбільше впливає на результат.","Это примерная оценка по описанию. Проверьте вес порций: он сильнее всего влияет на результат.","This is a rough estimate from your description. Check the portion weights: they matter most."],
+["Напишіть, що ви з’їли.","Напишите, что вы съели.","Write what you ate."],
+["Gemini не став обробляти цей опис. Спробуйте написати інакше.","Gemini не стал обрабатывать это описание. Попробуйте написать иначе.","Gemini refused to process this description. Try wording it differently."],
+["Текстом","Текстом","By text"],
+["Порахувати зі слів","Посчитать по описанию","Calculate from text"],
+["Gemini не знайшов цієї моделі. Змініть її: «Цілі» → ⚙ → «Фото страви (Gemini)».","Gemini не нашёл эту модель. Измените её: «Цели» → ⚙ → «Фото блюда (Gemini)».","Gemini couldn't find this model. Change it: Goals → ⚙ → Food photo (Gemini)."]
 ];
 var CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 function nz(s){return s.replace(/[’ʼ]/g,"'")}
