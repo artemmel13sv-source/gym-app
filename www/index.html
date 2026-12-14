@@ -259,6 +259,9 @@ body:has(.rest) .toast{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 .spark{display:block;width:100%;height:auto;color:var(--carb)}
 /* «Їжа» */
 .mhead{position:relative;gap:10px}
+.mcard[data-act]{cursor:pointer}
+.mtit h2{display:flex;align-items:center;gap:2px}
+.mtit .mch{color:var(--muted);flex:none}
 .mhead .kc{white-space:nowrap;font-weight:600;flex:none}
 .addc{width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--acc-fg);display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0}
 .addc .i{stroke-width:2.4}
@@ -2494,8 +2497,8 @@ vFood=function(){
     '<div><span class="muted">Б / Ж / В</span><div class="num">'+r0(t.p)+' / '+r0(t.f)+' / '+r0(t.c)+'</div></div><div><span class="muted">Лишилось</span><div class="num">'+r0(p.kcal-t.kcal)+'</div></div></div></div>';
   MEALS.forEach(function(m){
     var it=dayMeals(cur).filter(function(x){return x.m===m[0]}),sum=it.reduce(function(a,x){return a+x.kcal},0);
-    h+='<div class="card mcard" style="--mc:var('+MCLR[m[0]]+')">'+mealHead2(m,it,sum);
-    it.forEach(function(x){h+='<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small">'+(window.mealAmt?mealAmt(x):fmtG(x.g)+' '+gU())+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">'+ic("x")+'</button></div>'});
+    /* дотик по прийому відкриває його записи; «+» — додавання */
+    h+='<div class="card mcard" style="--mc:var('+MCLR[m[0]]+')" data-act="mday" data-v="'+m[0]+'" role="button" tabindex="0">'+mealHead2(m,it,sum);
     if(!it.length)h+=mealRep(m[0]);
     h+='</div>';
   });
@@ -2505,10 +2508,23 @@ function mealHead2(m,it,sum){
   var P=0,F=0,C=0,k="m:"+m[0],real=it.some(function(x){return !x.w}),dv=' data-v="'+m[0]+'"';
   it.forEach(function(x){P+=num(x.p);F+=num(x.f);C+=num(x.c)});
   return '<div class="mhead"><span class="mico" aria-hidden="true">'+ic(MICN[m[0]])+'</span>'+
-    '<div class="mtit"><h2>'+m[1]+'</h2><span class="muted small">'+(it.length?'Б '+r0(P)+' · Ж '+r0(F)+' · В '+r0(C):'Ще нічого не додано')+'</span></div>'+
+    '<div class="mtit"><h2>'+m[1]+ic("chevron-right","s mch")+'</h2><span class="muted small">'+(it.length?'Б '+r0(P)+' · Ж '+r0(F)+' · В '+r0(C):'Ще нічого не додано')+'</span></div>'+
     '<span class="kc"><span class="num">'+r0(sum)+'</span><span class="muted small"> ккал</span></span>'+
     '<button class="addc" data-act="add"'+dv+' aria-label="Додати: '+m[1]+'">'+ic("plus")+'</button>'+dots(k,"Меню: "+m[1])+
     pmenu(k,[{a:"mphoto",i:"camera",t:"Сфотографувати страву",d:dv},{a:"mbc",i:"scan-barcode",t:"Сканувати штрих-код",d:dv},{a:"mtxt",i:"message-square-text",t:"Описати словами",d:dv},real?{a:"dishsave",i:"star",t:"Зберегти як страву",d:dv}:null])+'</div>';
+}
+function mealItemRow(x){return '<div class="item"><div class="t"><b>'+nm(x.n)+'</b><span class="muted small">'+(window.mealAmt?mealAmt(x):fmtG(x.g)+' '+gU())+' · Б '+r0(x.p)+' · Ж '+r0(x.f)+' · В '+r0(x.c)+'</span></div><span class="num small">'+r0(x.kcal)+'</span><button class="ico" data-act="delfood" data-id="'+x.id+'" aria-label="Видалити">'+ic("x")+'</button></div>'}
+SCAN.mday=function(d){if(!MICN[d.v])return;sh={mode:"mday",meal:d.v};renderMday()};
+function renderMday(){
+  var m=sh.meal,M=MEALS.filter(function(x){return x[0]===m})[0],it=dayMeals(cur).filter(function(x){return x.m===m}),K=0,P=0,F=0,C=0;
+  it.forEach(function(x){K+=num(x.kcal);P+=num(x.p);F+=num(x.f);C+=num(x.c)});
+  var h='<div class="row between"><div class="row">'+tile(MICN[m],'var('+MCLR[m]+')')+'<div class="col2"><h2>'+M[1]+'</h2><span class="muted small">'+dlabel(cur)+', '+dshort(cur)+'</span></div></div>'+xbtn()+'</div>';
+  if(it.length){
+    h+='<div class="card" style="background:var(--bg)"><div class="row between"><span><span class="num" style="font-size:22px">'+r0(K)+'</span><span class="muted small"> ккал</span></span><span class="muted small">Б '+r0(P)+' · Ж '+r0(F)+' · В '+r0(C)+'</span></div></div><div>';
+    it.forEach(function(x){h+=mealItemRow(x)});h+='</div>';
+  }else h+='<div class="muted">Ще нічого не додано</div>'+mealRep(m);
+  h+='<button class="btn pri" data-act="add" data-v="'+m+'">'+ic("plus")+'Додати їжу</button>';
+  fxShell(h);
 }
 SCAN.mphoto=function(d){sh={meal:d.v,mode:"search"};SCAN.scan();SCAN.camfood()};
 SCAN.mbc=function(d){sh={meal:d.v,mode:"search"};SCAN.bcopen()};
@@ -2703,6 +2719,7 @@ function renderSet(){
     _a(a,d,b,e);
     if(!sh||sh.mode!==m0)return;
     if(m0==="wday"&&(a==="drquick"||a==="drdel"))renderWday();
+    else if(m0==="mday"&&(a==="delfood"||a==="mealcopy"))renderMday();
     else if(m0==="set_lang"&&a==="setlang")closeSheet();
     else if((m0==="set_theme"&&a==="settheme")||(m0==="set_units"&&a==="units"))renderSet();
     else if(m0==="set_gemini"&&ky!==null&&ky!==getKey()+"|"+getModel())renderSet();
