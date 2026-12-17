@@ -359,6 +359,9 @@ textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(
 .txtq{border:1px dashed var(--line);border-radius:12px;margin:6px 0;padding:8px 12px;min-height:54px}
 .txtq:first-child{border-top:1px dashed var(--line)}
 </style>
+<style>
+.card[data-act]{cursor:pointer}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -366,7 +369,7 @@ textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(
 <div id="layer"></div>
 <script>
 /* ---------- Іконки Lucide (lucide.dev, ліцензія ISC, див. licenses) і відмінки ---------- */
-var ICS={"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","scale":"<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10\"/><path d=\"M12 3v18\"/><path d=\"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","cup-soda":"<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/><path d=\"M5 8h14\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/><path d=\"m12 8 1-6h2\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","soup":"<path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/><path d=\"M7 21h10\"/><path d=\"M19.5 12 22 6\"/><path d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/><path d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/><path d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/><path d=\"M10 2c1 .5 2 2 2 5\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","flask-conical":"<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","equal":"<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\"/><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","circle-minus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/>","message-square-text":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M13 8H7\"/><path d=\"M17 12H7\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>"};
+var ICS={"plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","camera":"<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","scan-barcode":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 7v10\"/><path d=\"M12 7v10\"/><path d=\"M17 7v10\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","droplet":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","scale":"<path d=\"m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z\"/><path d=\"M7 21h10\"/><path d=\"M12 3v18\"/><path d=\"M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2\"/>","trash-2":"<path d=\"M3 6h18\"/><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\"/><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\"/><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","cup-soda":"<path d=\"m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8\"/><path d=\"M5 8h14\"/><path d=\"M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0\"/><path d=\"m12 8 1-6h2\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","soup":"<path d=\"M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z\"/><path d=\"M7 21h10\"/><path d=\"M19.5 12 22 6\"/><path d=\"M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62\"/><path d=\"M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62\"/><path d=\"M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62\"/>","moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>","apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/><path d=\"M10 2c1 .5 2 2 2 5\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","flask-conical":"<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/>","trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\"/><polyline points=\"16 17 22 17 22 11\"/>","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\"/><polyline points=\"16 7 22 7 22 13\"/>","equal":"<line x1=\"5\" x2=\"19\" y1=\"9\" y2=\"9\"/><line x1=\"5\" x2=\"19\" y1=\"15\" y2=\"15\"/>","languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","circle-minus":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/>","message-square-text":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M13 8H7\"/><path d=\"M17 12H7\"/>","arrow-left-right":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>"};
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(ICS[n]||"")+'</svg>'}
 function plU(n,a,b,c){n=Math.abs(n);var t=n%100,o=n%10;return (t>10&&t<15)?c:o===1?a:(o>1&&o<5)?b:c}
 function nSet(n){return n+" "+plU(n,"підхід","підходи","підходів")}
@@ -2406,7 +2409,7 @@ vToday=function(){
     '<button class="btn sq" data-act="tdcam" aria-label="Фото страви">'+ic("camera")+'</button>'+
     '<button class="btn sq" data-act="tdbc" aria-label="Штрих-код">'+ic("scan-barcode")+'</button>'+
     '<button class="btn sq" data-act="tdtxt" aria-label="Описати їжу словами">'+ic("message-square-text")+'</button></div></div>';
-  h+=waterCard(TODAY)+todayWork()+todayWeight();
+  h+=waterCard(TODAY)+(window.stepsCard?stepsCard():'')+todayWork()+todayWeight();
   return h;
 };
 SCAN.tdcam=function(){cur=TODAY;sh={meal:mealNow(),mode:"search"};SCAN.scan();SCAN.camfood()};
@@ -2699,7 +2702,7 @@ SCAN.wgsheet=function(){
 (function(){var _u=updProfile;updProfile=function(){_u();var e=$("#wgv");if(e&&window.WAT)e.textContent=WAT.fV(WAT.wgoal())}})();
 
 /* ================= «Налаштування» ================= */
-var VER="2026.12.13";
+var VER="2026.12.16";
 function lrow(a,x,n,c,name,v){return '<button class="lrow" data-act="'+a+'"'+x+'>'+tile(n,c,"sm")+'<span class="grow">'+name+'</span>'+(v?'<span class="v">'+v+'</span>':'')+ic("chevron-right","s ch")+'</button>'}
 function swm(t){return t?'<span class="swm" style="background:'+t[2]+'"><i style="background:'+t[3]+'"></i><b style="background:'+t[4]+'"></b></span>':''}
 function thName(){var T=(window.TPAL||[]).filter(function(t){return t[0]===THEME})[0];return T?swm(T)+'<span>'+T[1]+'</span>':''}
@@ -2710,6 +2713,7 @@ function vSet(){
     lrow("setsheet",' data-v="theme"',"palette","var(--acc)","Тема",thName())+lrow("setsheet",' data-v="units"',"ruler","var(--fat)","Одиниці",imp()?"Імперські":"Метричні")+'</div>';
   h+='<div class="grp">Розпізнавання</div><div class="card list">'+lrow("setsheet",' data-v="gemini"',"camera","var(--cal)","Фото страви (Gemini)",k?"Ключ додано":"Без ключа")+
     lrow("setsheet",' data-v="bc"',"scan-barcode","var(--carb)","Штрих-коди","Open Food Facts")+'</div>';
+  if(window.hcP&&(hcP()||Object.keys(S.steps||{}).length))h+='<div class="grp">Здоров’я</div><div class="card list">'+lrow("stepsheet","","footprints","var(--pro)","Кроки (Health Connect)",stepsOn()?"Підключено":"Вимкнено")+'</div>';
   h+='<div class="grp">Дані</div><div class="card list">'+lrow("exportdata","","download","var(--acc)","Зберегти копію","")+
     '<label class="lrow" for="imp">'+tile("upload","var(--acc)","sm")+'<span class="grow">Відновити з копії</span>'+ic("chevron-right","s ch")+'</label>'+
     lrow("setsheet",' data-v="gbak"',"cloud","var(--water)","Резервна копія Google","Як працює")+
@@ -2857,6 +2861,102 @@ scanBtn=function(){return '<div class="grid3 addways"><button class="btn bigb" d
     var b='<button class="lrow txtq" data-act="txtopen" data-q="'+esc(t.slice(0,500))+'">'+tile("message-square-text","var(--acc)","sm")+'<span class="grow col2"><b>Порахувати зі слів</b><span class="muted small">«<span data-nt>'+esc(t.slice(0,80))+'</span>» · Gemini</span></span>'+ic("chevron-right","s ch")+'</button>';
     return r.indexOf('Нічого не знайдено')>=0?b+r:r+b;
   };
+})();
+</script>
+<script>
+/* ---------- Кроки з Health Connect (годинник, телефон, Fitbit тощо) ---------- */
+var STP={busy:false,st:"",last:0};
+function hcP(){var C=window.Capacitor;return C&&C.Plugins&&C.Plugins.HealthPlugin||null}
+function stepsOn(){return u4get("forma:steps")==="on"}
+function stepsData(){if(!S.steps||typeof S.steps!=="object"||Array.isArray(S.steps))S.steps={};return S.steps}
+function stepGoal(){var g=+S.p.stepGoal;return g>=1000&&g<=50000?g:10000}
+function nfmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function stepKcal(n){return n*num(S.p.w,75)*0.0005}
+function sNow(){var t=new Date(),h=t.getHours(),m=t.getMinutes();return (h<10?"0":"")+h+":"+(m<10?"0":"")+m}
+async function stepsSync(force){
+  var P=hcP();if(!P||!stepsOn()||STP.busy)return;
+  if(!force&&Date.now()-STP.last<60000)return;
+  STP.busy=true;STP.last=Date.now();var before=JSON.stringify(stepsData());
+  try{
+    var a=await P.isHealthAvailable();
+    if(!a||!a.available){STP.st="na";return}
+    var p=await P.checkHealthPermissions({permissions:["READ_STEPS"]});
+    if(!(p&&p.permissions&&p.permissions.READ_STEPS)){STP.st="noperm";return}
+    var st=new Date();st.setHours(0,0,0,0);st.setDate(st.getDate()-29);
+    var r=await P.queryAggregated({dataType:"steps",bucket:"day",startDate:st.toISOString(),endDate:new Date().toISOString()});
+    var D=stepsData();
+    ((r&&r.aggregatedData)||[]).forEach(function(x){var d=String(x.startDate||"").slice(0,10),v=Math.round(num(x.value));if(/^\d{4}-\d\d-\d\d$/.test(d)&&v>=0&&v<200000)D[d]=v});
+    STP.st="ok";u4set("forma:stepsT",sNow());
+  }catch(e){STP.st="err"}
+  finally{
+    STP.busy=false;
+    if(JSON.stringify(stepsData())!==before)save();
+    if(tab==="today"||tab==="prog")render();
+    if(sh&&sh.mode==="steps")renderSteps();
+  }
+}
+window.stepsCard=function(){
+  var P=hcP(),D=stepsData(),has=Object.keys(D).length>0;
+  if(!P&&!has)return "";
+  var h='<div class="card" data-act="stepsheet" role="button" tabindex="0"><div class="row">'+tile("footprints","var(--pro)")+'<div class="grow col2"><h2>Кроки</h2>';
+  if(!stepsOn()&&!has)return h+'<span class="muted small">Кроки з годинника й телефона через Health Connect</span></div><button class="btn sm ton" data-act="stepon">Підключити</button></div></div>';
+  var n=D[TODAY]||0,g=stepGoal(),f=Math.min(1,n/g),t=u4get("forma:stepsT"),msg={na:"Health Connect не знайдено",noperm:"Немає дозволу на кроки",err:"Не вдалося оновити"}[STP.st];
+  h+='<span class="muted small">'+(n>=g?'Ціль досягнуто':'Ціль '+nfmt(g))+(n>0?' · ≈'+r0(stepKcal(n))+' ккал':'')+'</span></div>'+
+    '<div class="wnum"><span class="num">'+nfmt(n)+'</span><span class="wdelta">'+r0(f*100)+'%</span></div></div>'+
+    '<div class="bar"><i style="width:'+(f*100)+'%;background:var(--pro)"></i></div>';
+  if(msg)h+='<div class="small nwarn">'+msg+'. Торкніться, щоб виправити.</div>';
+  else if(t&&stepsOn())h+='<div class="muted small">Health Connect · оновлено о '+t+'</div>';
+  return h+'</div>';
+};
+SCAN.stepsheet=function(){sh={mode:"steps"};renderSteps();stepsSync(true)};
+function renderSteps(){
+  var P=hcP(),on=stepsOn(),t=u4get("forma:stepsT"),h=shHead("Кроки");
+  if(!P)h+='<div class="muted small">Кроки читаються з Health Connect лише в застосунку на телефоні.</div>';
+  else if(!on)h+='<div class="muted small">Ваш годинник або телефон рахує кроки й записує їх у Health Connect. «Форма» лише читатиме кількість кроків за день. Android спитає дозвіл на читання кроків.</div><button class="btn pri" data-act="stepon">'+ic("footprints")+'Підключити Health Connect</button>';
+  else{
+    if(STP.busy)h+='<div class="muted">Оновлюю…</div>';
+    else if(STP.st==="na")h+='<div class="err">Health Connect не знайдено на цьому телефоні.</div><button class="btn pri" data-act="stepstore">Встановити Health Connect</button>';
+    else if(STP.st==="noperm")h+='<div class="err">Немає дозволу на читання кроків.</div><button class="btn pri" data-act="stepon">Дати дозвіл</button><div class="muted small">Якщо вікно дозволу не з’являється, відкрийте Health Connect → Дозволи застосунків → Форма і ввімкніть «Кроки».</div><button class="btn" data-act="stephc">Відкрити Health Connect</button>';
+    else if(STP.st==="err")h+='<div class="err">Не вдалося отримати кроки. Спробуйте ще раз.</div>';
+    else h+='<div class="muted small">Підключено'+(t?' · оновлено о '+t:'')+'.</div>';
+    h+='<button class="btn" data-act="stepsync">'+ic("refresh-cw")+'Оновити зараз</button>';
+  }
+  h+='<label>Ціль кроків на день<input id="stg" type="number" inputmode="numeric" value="'+stepGoal()+'"></label><button class="btn" data-act="stepgoal">Зберегти ціль</button>'+
+    '<div class="muted small">Калорії за ходьбу — приблизна оцінка за вашою вагою (близько 0,5 ккал на 1000 кроків на кожен кг). До денної норми їжі вони не додаються. Health Connect уперше дає лише останні 30 днів, далі історія збирається в «Формі».</div>';
+  if(on&&P)h+='<button class="btn sm ghost" data-act="stepoff">Вимкнути кроки</button>';
+  fxShell(h);
+}
+SCAN.stepon=async function(){
+  var P=hcP();if(!P){toast("Кроки доступні лише в застосунку на телефоні");return}
+  u4set("forma:steps","on");
+  try{
+    var a=await P.isHealthAvailable();
+    if(!a||!a.available){STP.st="na";if(!sh||sh.mode!=="steps")sh={mode:"steps"};renderSteps();render();return}
+    var r=await P.requestHealthPermissions({permissions:["READ_STEPS"]});
+    if(r&&r.permissions&&r.permissions.READ_STEPS){toast("Кроки підключено");await stepsSync(true)}
+    else{STP.st="noperm";if(!sh||sh.mode!=="steps")sh={mode:"steps"};renderSteps();render()}
+  }catch(e){STP.st="err";if(sh&&sh.mode==="steps")renderSteps();render()}
+};
+SCAN.stepsync=function(){stepsSync(true);if(sh&&sh.mode==="steps")renderSteps()};
+SCAN.stephc=function(){var P=hcP();if(P&&P.openHealthConnectSettings)P.openHealthConnectSettings().catch(function(){toast("Не вдалося відкрити Health Connect")})};
+SCAN.stepstore=function(){var P=hcP();if(P&&P.showHealthConnectInPlayStore)P.showHealthConnectInPlayStore().catch(function(){})};
+SCAN.stepoff=function(){u4set("forma:steps","");STP.st="";closeSheet();render();toast("Кроки вимкнено. Записані дні лишаються")};
+SCAN.stepgoal=function(){var e=$("#stg"),v=e?Math.round(num(e.value)):0;if(v<1000||v>50000){toast("Ціль — від 1 000 до 50 000 кроків");return}S.p.stepGoal=v;save();closeSheet();render();toast("Збережено")};
+/* «Прогрес»: кроки за 7 / 30 / 90 днів */
+window.stepsProg=function(){
+  var D=stepsData();if(!Object.keys(D).length)return "";
+  var P=PP,B=progBuckets(P,P>30),v=B.map(function(b){return bucketVal(b,function(d){return D[d]||0},true)}),from=addDays(TODAY,-(P-1)),s=0,n=0,d=from;
+  while(d<=TODAY){if(D[d]>0){s+=D[d];n++}d=addDays(d,1)}
+  return '<div class="card"><div class="row between"><h2>Кроки</h2><span class="muted small">'+(P>30?'середнє по тижнях · ':'')+'пунктир — ціль</span></div>'+barChart(v,B.map(function(b){return b.l}),stepGoal(),"var(--pro)")+
+    '<div class="muted small">Середнє за день: <span class="num">'+nfmt(n?s/n:0)+'</span></div></div>';
+};
+(function(){
+  var _vp=vProg;vProg=function(){var h=_vp(),k='<div class="card"><div class="row between"><h2>Об’єм тренувань',i=h.indexOf(k);return i<0?h+stepsProg():h.slice(0,i)+stepsProg()+h.slice(i)};
+  var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+  if(A&&A.addListener)A.addListener("appStateChange",function(s){if(s&&s.isActive)stepsSync(false)});
+  if(hcP()||Object.keys(stepsData()).length)try{render()}catch(e){}
+  setTimeout(function(){stepsSync(true)},900);
+  var _sd=seedDemo;seedDemo=function(){_sd();var D=stepsData(),i;for(i=0;i<21;i++)D[addDays(TODAY,-i)]=i===0?6540:4000+((i*3779)%8000);save()};
 })();
 </script>
 <script>
@@ -3609,7 +3709,41 @@ var D=[
 ["Одиниця ваги, підхід","Единица веса, подход","Weight unit, set"],
 ["Вага у вправі — в lb","Вес в упражнении — в lb","Exercise weight is now in lb"],
 ["Вага у вправі — в кг","Вес в упражнении — в кг","Exercise weight is now in kg"],
-["Gemini не знайшов цієї моделі. Змініть її: «Цілі» → ⚙ → «Фото страви (Gemini)».","Gemini не нашёл эту модель. Измените её: «Цели» → ⚙ → «Фото блюда (Gemini)».","Gemini couldn't find this model. Change it: Goals → ⚙ → Food photo (Gemini)."]
+["Gemini не знайшов цієї моделі. Змініть її: «Цілі» → ⚙ → «Фото страви (Gemini)».","Gemini не нашёл эту модель. Измените её: «Цели» → ⚙ → «Фото блюда (Gemini)».","Gemini couldn't find this model. Change it: Goals → ⚙ → Food photo (Gemini)."],
+["Кроки (Health Connect)","Шаги (Health Connect)","Steps (Health Connect)"],
+["Кроки з годинника й телефона через Health Connect","Шаги с часов и телефона через Health Connect","Steps from your watch and phone via Health Connect"],
+["Кроки","Шаги","Steps"],
+["Здоров'я","Здоровье","Health"],
+["Підключено","Подключено","Connected"],
+["Вимкнено","Выключено","Off"],
+["Підключити Health Connect","Подключить Health Connect","Connect Health Connect"],
+["Підключити","Подключить","Connect"],
+["Торкніться, щоб виправити.","Нажмите, чтобы исправить.","Tap to fix."],
+["Health Connect не знайдено на цьому телефоні.","Health Connect не найден на этом телефоне.","Health Connect wasn't found on this phone."],
+["Health Connect не знайдено","Health Connect не найден","Health Connect not found"],
+["Немає дозволу на читання кроків.","Нет разрешения на чтение шагов.","No permission to read steps."],
+["Немає дозволу на кроки","Нет разрешения на шаги","No permission for steps"],
+["Не вдалося оновити","Не удалось обновить","Couldn't update"],
+["Не вдалося отримати кроки. Спробуйте ще раз.","Не удалось получить шаги. Попробуйте ещё раз.","Couldn't get steps. Try again."],
+["оновлено о","обновлено в","updated at"],
+["Оновлюю…","Обновляю…","Updating…"],
+["Оновити зараз","Обновить сейчас","Update now"],
+["Встановити Health Connect","Установить Health Connect","Install Health Connect"],
+["Відкрити Health Connect","Открыть Health Connect","Open Health Connect"],
+["Не вдалося відкрити Health Connect","Не удалось открыть Health Connect","Couldn't open Health Connect"],
+["Дати дозвіл","Дать разрешение","Grant permission"],
+["Якщо вікно дозволу не з'являється, відкрийте Health Connect → Дозволи застосунків → Форма і ввімкніть «Кроки».","Если окно разрешения не появляется, откройте Health Connect → Разрешения приложений → Форма и включите «Шаги».","If the permission window doesn't appear, open Health Connect → App permissions → Forma and turn on Steps."],
+["Ваш годинник або телефон рахує кроки й записує їх у Health Connect. «Форма» лише читатиме кількість кроків за день. Android спитає дозвіл на читання кроків.","Ваши часы или телефон считают шаги и записывают их в Health Connect. «Форма» будет только читать количество шагов за день. Android спросит разрешение на чтение шагов.","Your watch or phone counts steps and saves them to Health Connect. Forma will only read the number of steps per day. Android will ask for permission to read steps."],
+["Кроки читаються з Health Connect лише в застосунку на телефоні.","Шаги читаются из Health Connect только в приложении на телефоне.","Steps are read from Health Connect only in the phone app."],
+["Кроки доступні лише в застосунку на телефоні","Шаги доступны только в приложении на телефоне","Steps are available only in the phone app"],
+["Ціль кроків на день","Цель шагов в день","Daily step goal"],
+["Зберегти ціль","Сохранить цель","Save goal"],
+["Калорії за ходьбу — приблизна оцінка за вашою вагою (близько 0,5 ккал на 1000 кроків на кожен кг). До денної норми їжі вони не додаються. Health Connect уперше дає лише останні 30 днів, далі історія збирається в «Формі».","Калории за ходьбу — примерная оценка по вашему весу (около 0,5 ккал на 1000 шагов на каждый кг). К дневной норме еды они не добавляются. Health Connect в первый раз даёт только последние 30 дней, дальше история собирается в «Форме».","Walking calories are a rough estimate based on your weight (about 0.5 kcal per 1000 steps per kg). They are not added to your daily food target. The first time, Health Connect gives only the last 30 days; after that, history builds up in Forma."],
+["Вимкнути кроки","Выключить шаги","Turn off steps"],
+["Кроки вимкнено. Записані дні лишаються","Шаги выключены. Записанные дни остаются","Steps turned off. Recorded days are kept"],
+["Кроки підключено","Шаги подключены","Steps connected"],
+["Ціль — від 1 000 до 50 000 кроків","Цель — от 1 000 до 50 000 шагов","Goal: 1,000 to 50,000 steps"],
+["Середнє за день:","Среднее за день:","Daily average:"]
 ];
 var CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 function nz(s){return s.replace(/[’ʼ]/g,"'")}
